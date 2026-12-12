@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Faltantes por carro</title>
+<meta name="claude:search" content="Formulario tamaño folio para anotar faltantes de un carro: columnas TAPA, O.P., V y P.N, con varios números de pieza por fila. El carro y la página se cambian, y los paneles y piezas se eligen de una base de datos de estructuras. Parecido a una hoja de control o albarán de faltantes.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f4e9c"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Faltantes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#e4e8e3;--pn:#f4f6f3;--ink:#1d2a30;--mut:#4c5a5f;--line:#c5cdc8;--acc:#1f4e9c;--accfg:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171d20;--pn:#222a2e;--ink:#e6ecea;--mut:#9aa8ab;--line:#38444a;--acc:#6ea0f0;--accfg:#10202f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171d20;--pn:#222a2e;--ink:#e6ecea;--mut:#9aa8ab;--line:#38444a;--acc:#6ea0f0;--accfg:#10202f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:500 14px/1.3 'Barlow Semi Condensed',system-ui,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:var(--pn);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:34px}
+button:hover{border-color:var(--acc)}button.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+header{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:17px;margin:0 auto 0 0;font-weight:700}
+.tabs{display:none;padding:6px 10px;gap:6px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,380px) 1fr}
+#db,#sheetPane{min-height:0;display:flex;flex-direction:column;min-width:0}
+#db{border-right:1px solid var(--line);background:var(--pn)}
+#dbTop{padding:8px;display:grid;gap:6px;border-bottom:1px solid var(--line)}
+#q{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+#chips{display:flex;gap:4px;flex-wrap:wrap}
+#chips button{padding:3px 8px;min-height:28px;border-left:5px solid var(--c)}
+#list{overflow:auto;flex:1}
+.pr{border-bottom:1px solid var(--line)}
+.ph{display:flex;align-items:center;gap:6px;padding:7px 8px;cursor:pointer;border-left:5px solid var(--c)}
+.ph div{flex:1;min-width:0}.ph b{display:block}.ph small{color:var(--mut)}
+.ph button{padding:2px 8px;min-height:30px}.ph .bs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:150px}.mt .b1{margin-left:auto;padding:2px 8px;min-height:28px;flex:none}
+.mt{display:flex;gap:7px;padding:5px 8px 5px 18px;align-items:flex-start;font-size:13px;cursor:pointer}
+.mt input{margin-top:3px}.mt small{display:block;color:var(--mut)}
+#selbar{padding:8px;border-top:1px solid var(--line);display:none;gap:6px;flex-wrap:wrap}
+#selbar button{flex:1;min-width:120px}
+#scroller{flex:1;overflow:auto;padding:12px;min-height:0}
+#fit{transform-origin:0 0;width:813px}
+#paper{width:813px;display:flex;flex-direction:column;gap:18px}
+.pg{width:813px;height:1190px;background:#fff;color:#111;box-shadow:0 2px 14px rgba(0,0,0,.28);padding:34px 40px 26px;display:flex;flex-direction:column;position:relative}
+.tt{display:flex;align-items:center;justify-content:center;gap:12px;font-size:24px;font-weight:600;letter-spacing:.04em;margin-bottom:16px;white-space:nowrap}
+.tt select,.tt .cin{font:700 24px 'Barlow Semi Condensed',sans-serif;border:2.5px solid #111;border-radius:2px;background:#fff;color:#111;width:76px;height:40px;text-align:center;padding:0;appearance:none;-webkit-appearance:none;text-align-last:center}
+.tt .cin{width:110px}.cb{border:2.5px solid #111;min-width:60px;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;font-weight:700}
+#cover,body[data-cv="1"] main,body[data-cv="1"] .tabs,body[data-cv="1"] header>button{display:none}
+body[data-cv="1"] #cover{display:block;flex:1;overflow:auto;padding:22px 16px}
+#cover h2{margin:0 0 4px;font-size:28px}
+.cv-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:16px 0}
+.tile{position:relative;border:2.5px solid var(--ink);border-radius:4px;background:var(--pn);padding:16px 14px 12px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;cursor:pointer;min-height:140px}
+.tile:hover,.tile:focus-visible{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px var(--acc)}
+.tile .nm{border:2.5px solid var(--ink);min-width:64px;height:64px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;font-size:34px;font-weight:700}
+.tile .st{color:var(--ink);font-size:16px;font-weight:600}.tile .sl{margin-top:auto;display:flex;gap:8px;align-items:center;min-height:32px;font-size:14px;cursor:pointer}.cvb{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.tile .rmc{position:absolute;top:8px;right:8px;min-height:26px;padding:1px 8px;font-size:12px}
+.addc{display:flex;gap:8px;max-width:420px}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:20;padding:16px}#dlg[hidden]{display:none}
+#dlg .cd{background:var(--pn);border:1px solid var(--line);border-radius:10px;padding:16px;width:min(460px,100%);max-height:90vh;overflow:auto;display:grid;gap:10px}
+#dlg h3{margin:0;font-size:19px}#dlg input,#dlg textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:13px/1.3 ui-monospace,monospace}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#dsel{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.selall{display:flex;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--line);flex-wrap:wrap}.selall b{flex:1;min-width:140px}.selall button{min-height:30px;padding:2px 8px}
+#tbar{display:flex;gap:8px;align-items:center;padding:8px 12px 0}#tbar select{flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--pn);color:var(--ink);font:inherit}
+#dlg2{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:21;padding:16px}#dlg2[hidden]{display:none}
+#dlg2 .cd{background:var(--pn);border:1px solid var(--line);border-radius:10px;padding:16px;width:min(460px,100%);display:grid;gap:12px}#dlg2 h3{margin:0;font-size:19px}
+.chips2{display:flex;gap:6px;flex-wrap:wrap}.chips2:empty{display:none}.mc{display:inline-flex}.mc button{min-height:30px;padding:2px 8px;font-size:13px}.mc button:first-child{border-radius:6px 0 0 6px}.mc button:last-child{border-radius:0 6px 6px 0;border-left:none}.addc input{flex:1;min-width:0;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--pn);color:var(--ink);font:inherit}
+.tb{flex:0 1 auto;display:flex;flex-direction:column;border:2px solid #111;border-bottom:none;min-height:0}
+.th,.rw{display:grid;grid-template-columns:24% 22% 14% 40%}
+.tb.over{outline:3px solid #c33}.th{border-bottom:2px solid #111;font-size:17px;text-align:center}
+.th b{padding:5px 4px;font-weight:600;border-right:2px solid #111}.th b:last-child,.rw>:last-child{border-right:none}
+.rw{flex:0 0 auto;min-height:34px;border-bottom:2px solid #111;position:relative}
+.rw.act{box-shadow:inset 0 0 0 3px #f59e0b}
+.rw>input{border:none;border-right:2px solid #111;background:transparent;font:500 15px 'Barlow Semi Condensed',sans-serif;color:#111;padding:3px 6px;width:100%;min-width:0;border-radius:0}
+.pc{padding:2px 6px;display:flex;flex-direction:column;gap:0;justify-content:center}
+.pn{display:flex;align-items:baseline;gap:6px;font-size:14px;line-height:1.2;font-weight:600;letter-spacing:.03em}
+.pn small{font-weight:400;font-size:10.5px;color:#555;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn button{border:none;background:none;padding:0 4px;min-height:0;color:#a33;font-size:14px}
+.pa{border:none;background:transparent;font:400 12px/1.2 'Barlow Semi Condensed',sans-serif;color:#555;padding:0;width:100%;min-width:0}
+.pa::placeholder{color:#9aa}
+.rc{display:contents}
+.rc button{position:absolute;top:50%;transform:translateY(-50%);padding:0;width:26px;min-height:26px;font-size:13px;z-index:1}.rc button[data-a=xr]{left:-34px}.rc button[data-a=cr]{right:-34px}
+.pg .rc button,.pg .ab button,.pg .np{background:#f1f3f2;color:#222;border-color:#b8bfbc}
+/* ---------- portada plastificada ---------- */
+#cover{--gl:.75;--gl2:.1;--sh:20,35,40}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #cover{--gl:.16;--gl2:.02;--sh:0,0,0}}
+:root[data-theme="dark"] #cover{--gl:.16;--gl2:.02;--sh:0,0,0}
+body[data-cv="1"] header{background:linear-gradient(180deg,color-mix(in srgb,var(--pn) 60%,#fff),var(--pn));box-shadow:0 2px 10px rgba(var(--sh,20,35,40),.12)}
+body[data-cv="1"] #cover{background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--bg) 65%,#fff) 0,var(--bg) 70%)}
+#cover h2{font-size:32px;letter-spacing:-.02em;margin-bottom:6px}
+.cv-g{gap:16px}
+.tile{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:22px;
+ background:linear-gradient(160deg,color-mix(in srgb,var(--pn) 55%,#fff) 0%,var(--pn) 48%,color-mix(in srgb,var(--pn) 86%,var(--ink)) 100%);
+ box-shadow:0 1.5px 0 rgba(255,255,255,var(--gl)) inset,0 -4px 8px rgba(var(--sh),.10) inset,0 10px 18px -6px rgba(var(--sh),.40),0 2px 3px rgba(var(--sh),.22);
+ transition:transform .14s,box-shadow .14s}
+.tile::before{content:"";position:absolute;left:-10%;right:-10%;top:0;height:48%;pointer-events:none;border-radius:0 0 50% 50%/0 0 28px 28px;
+ background:linear-gradient(180deg,rgba(255,255,255,var(--gl)),rgba(255,255,255,var(--gl2)))}
+.tile>.nm,.tile>.st,.tile>.sl{position:relative;z-index:1}
+.tile:hover{transform:translateY(-3px);box-shadow:0 1.5px 0 rgba(255,255,255,var(--gl)) inset,0 -4px 8px rgba(var(--sh),.10) inset,0 16px 24px -6px rgba(var(--sh),.45),0 3px 5px rgba(var(--sh),.22);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+.tile:active{transform:translateY(2px);box-shadow:0 3px 8px rgba(var(--sh),.28) inset,0 1px 0 rgba(255,255,255,var(--gl)),0 2px 3px rgba(var(--sh),.2)}
+.tile:focus-visible{box-shadow:0 0 0 3px var(--acc)}
+.tile:has(input:checked){border-color:var(--acc);box-shadow:0 1.5px 0 rgba(255,255,255,var(--gl)) inset,0 -4px 8px rgba(var(--sh),.10) inset,0 10px 18px -6px rgba(var(--sh),.40),0 0 0 3px var(--acc)}
+.tile .nm{border:none;border-radius:16px;color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,var(--gl));
+ background:linear-gradient(180deg,color-mix(in srgb,var(--pn) 40%,#fff),color-mix(in srgb,var(--pn) 84%,var(--ink)));
+ box-shadow:0 1px 0 rgba(255,255,255,var(--gl)) inset,0 -3px 5px rgba(var(--sh),.14) inset,0 4px 7px -1px rgba(var(--sh),.38),0 0 0 1px rgba(var(--sh),.14)}
+.tile .rmc{border-radius:999px;z-index:3;top:auto;bottom:10px;right:10px}
+#cover .cvb button,#cover .addc button{position:relative;overflow:hidden;border-radius:999px;padding:8px 18px;min-height:40px;font-weight:600;
+ border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);
+ background:linear-gradient(180deg,color-mix(in srgb,var(--pn) 40%,#fff) 0%,var(--pn) 50%,color-mix(in srgb,var(--pn) 82%,var(--ink)) 100%);
+ box-shadow:0 1px 0 rgba(255,255,255,var(--gl)) inset,0 -2px 4px rgba(var(--sh),.12) inset,0 5px 9px -3px rgba(var(--sh),.40);
+ transition:transform .12s,box-shadow .12s}
+#cover .cvb button::before,#cover .addc button::before{content:"";position:absolute;left:0;right:0;top:0;height:50%;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,var(--gl)),rgba(255,255,255,var(--gl2)))}
+#cover .cvb button.on,#cover .addc button.on{color:var(--accfg);text-shadow:0 -1px 0 rgba(0,0,0,.28);border-color:color-mix(in srgb,var(--acc) 65%,#000);
+ background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 72%,#fff) 0%,var(--acc) 52%,color-mix(in srgb,var(--acc) 78%,#000) 100%);
+ box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 -2px 4px rgba(0,0,0,.22) inset,0 6px 10px -3px color-mix(in srgb,var(--acc) 70%,#000)}
+#cover .cvb button:hover,#cover .addc button:hover{transform:translateY(-1px)}
+#cover .cvb button:active,#cover .addc button:active{transform:translateY(2px);box-shadow:0 3px 7px rgba(var(--sh),.35) inset}
+.addc input{border-radius:999px;padding:10px 16px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);box-shadow:0 3px 6px rgba(var(--sh),.14) inset,0 1px 0 rgba(255,255,255,var(--gl))}
+
+.ab{display:flex;gap:6px;margin-top:6px}.np{align-self:flex-start;margin-top:6px}
+.np{position:absolute;right:0;font-size:12px;min-height:26px;padding:2px 8px}
+.hint{font-size:12px;color:var(--mut);padding:6px 12px 0}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90%}
+#toast.on{opacity:1}
+@media (max-width:820px){main{grid-template-columns:1fr}.tabs{display:flex}#db,#sheetPane{display:none}body[data-v="db"] #db,body[data-v="sheet"] #sheetPane{display:flex}}
+@media print{@page{size:215mm 315mm;margin:0}body{display:block;background:#fff}header,.tabs,#db,.ctl,.hint,#toast,.pa,#dlg,#dlg2,#tbar,#cover{display:none!important}#sheetPane{display:block!important}#scroller{overflow:visible;padding:0}#fit{transform:none!important;height:auto!important;width:auto}#paper{width:auto;display:block}.pg{width:215mm;height:315mm;box-shadow:none;break-after:page;overflow:hidden}.rw.act{box-shadow:none}.tt select{background-image:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* ---------- revisión a fondo: móvil, reparto de filas ---------- */
+.split{display:none}.pg.over .split{display:inline-flex}.pg.over .tb{outline:3px solid #c33}
+#mbar,#edw{display:none}
+#edw[hidden]{display:none!important}
+@media (max-width:820px){
+ .ab,.np,.rc,.pn button,.pa{display:none!important}
+ #mbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px;border-top:1px solid var(--line);background:var(--pn)}
+ #mbar button{flex:1;min-width:70px;min-height:42px;font-weight:600}
+ #mbar .mb-split{display:none;background:#c33;color:#fff;border-color:#c33}body.has-over #mbar .mb-split{display:inline-block}
+ #edw{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end}
+ #edb{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+ #ed{position:relative;width:100%;max-height:82vh;max-height:82dvh;overflow:auto;background:var(--pn);color:var(--ink);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;box-shadow:0 -8px 24px rgba(0,0,0,.3)}
+ #ed .eh{display:flex;justify-content:space-between;align-items:center;font-size:17px}
+ #ed .eh button{min-height:40px;padding:6px 20px}
+ #ed label{display:grid;gap:3px;font-size:13px;color:var(--mut)}
+ #ed input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 17px 'Barlow Semi Condensed',system-ui,sans-serif}
+ #ed .el{font-weight:700;font-size:14px}
+ #ed .ep{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 12px;background:var(--bg)}
+ #ed .ep span{flex:1;min-width:0}#ed .ep b{display:block;font-size:16px;word-break:break-all}#ed .ep small{display:block;color:var(--mut);font-size:12px}
+ #ed .ep button{min-width:46px;min-height:46px}
+ #ed .ea,#ed .ef{display:flex;gap:8px}#ed .ea input{flex:1}#ed .ea button{min-width:90px}#ed .ef button{flex:1;min-height:46px}
+}
+@media print{#edw,#mbar{display:none!important}}
+@media (max-width:820px){#toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+</style>
+</head>
+<body data-v="db" data-cv="1">
+<header>
+<button id="bBack">← Portada</button><h1 id="ttl">Faltantes por carro</h1>
+<button id="bPg">+ Página</button><button id="bDesc">Desc</button><button id="bShare" class="on">Enviar / Imprimir</button><button id="bUndo">Deshacer</button><button id="bClear">Vaciar</button><button id="bZ-">−</button><button id="bZ+">+</button><button id="bFit">Ajustar</button>
+</header>
+<div class="tabs"><button data-t="db" class="on">Base de datos</button><button data-t="sheet">Hoja</button></div>
+<section id="cover"></section>
+<main>
+<section id="db">
+<div id="dbTop"><select id="dsel" aria-label="Elegir tapa"></select><input id="q" type="search" placeholder="Buscar panel, material o descripción" aria-label="Buscar"><div id="chips"></div></div>
+<div id="list"></div>
+<div id="selbar"><button id="bAct" class="on">A la fila activa</button><button id="bNew" class="on">En fila nueva</button><button id="bNo">Limpiar</button></div>
+</section>
+<section id="sheetPane">
+<div class="hint">Toca una fila para editarla. En P.N escribe o elige de la lista y pulsa Intro. Para imprimir: Enviar / Imprimir.</div>
+<div id="tbar"><label for="tsel">Ver tapa</label><select id="tsel"></select></div>
+<div id="scroller"><div id="fit"><div id="paper"></div></div></div>
+<div id="mbar"><button data-mb="ar" class="on">+ Fila</button><button data-mb="ar4">+ 4</button><button data-mb="fill">Rellenar</button><button data-mb="split" class="mb-split">Repartir filas</button><button data-mb="xg">Quitar pág.</button></div>
+</section>
+</main>
+<datalist id="codes"></datalist><datalist id="pns"></datalist><datalist id="tapas"></datalist>
+<div id="dlg" hidden><div class="cd"><h3>Enviar o imprimir</h3><div class="hint" id="dsc" style="padding:0"></div><input id="mto" type="text" inputmode="email" autocomplete="off" placeholder="Correos, separados por coma (opcional)" aria-label="Correos de los destinatarios"><div id="mchips" class="chips2"></div><button id="gSave">Guardar estos correos en la lista</button><div class="dg"><button id="gMail" class="on">Abrir correo</button><button id="gCopy">Copiar texto</button><button id="gCsv">Guardar Excel (CSV)</button><button id="gPrint">Guardar para imprimir</button><button id="gShare" style="grid-column:1/-1">Compartir archivo…</button></div><textarea id="gTxt" readonly rows="8" aria-label="Texto de los faltantes"></textarea><button id="gX">Cerrar</button></div></div>
+<div id="dlg2" hidden><div class="cd"><h3>Actualizar datos</h3><div id="d2t"></div><div class="dg"><button id="d2ok" class="on">Actualizar</button><button id="d2no">Cancelar</button></div></div></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<div id="edw" hidden><div id="edb"></div><div id="ed" role="dialog" aria-label="Editar fila"></div></div>
+<div id="toast" role="status"></div>
+<script>
+const D={"p":["V900 BREMEN","V900 FAL","V1000 BREMEN","V1000 FAL"],"d":["SEMI MANUF. PANEL 9 LWR MACHINED","SEAL PANEL 9","SEAL PANEL EDGE 9 LWR","SEAL FLAP PANEL 9","S21 BUTTSTRAP ASSEMBLY","SLIDING FTG PNL9","BRACKET STRUT ASSY","ROD ADJUSTABLE","S22 BUTTSTRAP ASSEMBLY","SEMI MANUF. PANEL 11 LWR MACHINED","SEAL PANEL EDGE 11 MID LWR","SEAL PANEL EDGE","SEAL FLAP PANEL 11","FITTING PANEL AS","BUTTSTRAP ASSY","SEMI MANUF. PANEL 14 LWR MACHINED","SEAL PANEL 14 MID LWR","SEAL PANEL EDGE 14 MID LWR","SEAL FLAP PANEL 14","SEMI MANUF. PANEL 19 LWR MACHINED","MACHINED DUCT EHA WING","INLET","SEAL PANEL 19 LWR","SEAL PANEL 19/20 LWR","JOINER BLISTER SEAL","AILERON SEAL","AILERON SEAL RETAINER","RETAINER PNL 19 LWR","OFW SEAL PANEL 19 LWR","BRACKET ASSY","SEMI MANUF. PNL 21 INBD LWR ASSY LH","SEAL PANEL 21 INBD LWR","SEAL PANEL 20/21 LWR","P-SEAL","SEMI MANUF. PNL 21 INBD LWR ASSY RH","SEMI MANUF. PNL 21 OUTBD LWR  ASSY LH","SEAL PANEL 21 OUTBD LWR","SEAL PANEL 21/22 LWR","SEMI MANUF. PNL 21 OUTBD LWR ASSY RH","SEMI MANUF. MACHINED PANEL 10 LWR LH V900","SEAL PANEL 10","SEAL PANEL EDGE 10 LWR","SEAL FLAP PANEL 10","SEMI MANUF. MACHINED PANEL 10 LWR RH V900","SEMI MANUF. PANEL 12 LWR LH MACHINED V900","SEAL PANEL 12","SEAL FLAP PANEL 12","SEAL PANEL EDGE 12","STRUT OUTBD ASSY","SLIDING BUSH","SEMI MANUF. PANEL 12 LWR RH MACHINED V900","SEMI MANUF. PANEL 13 LWR MACHINED","SEAL PANEL EDGE 13","SEAL PANEL 13","SEAL FLAP PANEL 13","SEMI MANUF. MACHINED PANEL 15 LWR","SEAL PANEL 15","SEAL PANEL EDGE 15","SEAL FLAP PANEL 15","RETAINER FLAP SEAL 15","ROD ADJUSTABLE PANEL 15 A350-900 WTESS","SEMI MANUF. PANEL 16 LWR MACHINED","SEAL PANEL 16","SEAL PANEL EDGE 16","SEAL FLAP PANEL 16","RETAINER SEAL PNL 16","RETAINER SEAL","RETAINER FLAP SEAL 16","ROD ADJUSTABLE PANEL 16 A350-900 WTESS","WASHER PLAIN MODIFIED","SEMI MANUF. MACHINED PANEL 20 LWR","SEAL PANEL 20 LWR","SEMI MANUF. MACHINED PANEL 22 LWR","SEAL PANEL 22 LWR","SEMI MANUF. MACHINED PANEL 5A LWR","SEMI MANUF. MACHINED PANEL 6B LWR A350WTESS-900 LH","SEMI MANUF. MACHINED PANEL 6B LWR A350WTESS-900  RH","SEMI MANUF. MACHINED PANEL 6A LWR A350-900 LH","SEMI MANUF. MACHINED PANEL 6A LWR A350-900 RH","SEMI MANUF. MACHINED PANEL 6A LWR A350-1000 LH","SEMI MANUF. MACHINED PANEL 6A LWR A350-1000 RH","SEMI MANUF. MACHINED PNL 19 LWR LH","SEAL AIL LWR BLISTER","SEAL PNL 19 LWR","SEAL PNL 19/20 LWR","SEMI MANUF. MACHINED PNL 20 LWR","SEAL PNL 20 LWR","SEAL PNL 20/21 LWR","SEMI MANUF. MACHINED PNL 21 LWR","SEAL AIL HINGE LWR","SEAL AIL LWR","SEAL PNL 21 LWR","SEAL PNL 21/22 LWR","SEMI MANUF. MACHINED PNL 22 LWR","SEAL PNL 22 LWR","SEAL PNL 22/23 LWR","SEMI MANUF. MACHINED PNL 23 LWR","SEAL PNL 23 LWR","SEAL","SEAL PNL 23/24 LWR","SEMI MANUF. MACHINED PNL 24 LWR","SEAL PNL 24 LWR","RETAINER PNL 24 LWR","SEAL PNL 24","SEMI MANUF. MACHINED PNL 19 LWR RH","SEMI MANUF. MACHINED PANEL 10 LWR LH V1000","SEAL FLAP LWR PNL 10","SEAL PNL 10","SEAL PNL 9/10","FITTING PANEL ASSY","SEMI MANUF. MACHINED PANEL 10 LWR RH V1000","SEMI MANUF. MACHINED PANEL 12 LWR","SEAL PNL 12","SEAL PNL 12/13","SEAL FLAP LWR PNL 12","SEMI MANUF. MACHINED PANEL 13 LWR LH V1000","SEAL FLAP LWR PNL 13","SEAL PNL 13 MID LWR","SEAL PNL 13/14","SEMI MANUF. MACHINED PANEL 13 LWR RH V1000","SEAL PNL 15","SEAL PNL 15/16","SEAL FLAP LWR PNL 15","SEMI MANUF. MACHINED PANEL 16 LWR","SEAL PNL 16","SEAL FLAP LWR PNL 16","SEMI MANUF. MACHINED PANEL 9 LWR","SEAL FLAP LWR PNL 9","SEAL PNL 9","STRUT BRKT PNL 9 ASSY","SEMI MANUF. MACHINED PANEL 14 LWR","SEAL FLAP LWR PNL 14","SEAL PNL 14"],"n":[[0,"V5754106700000","PANEL 9 ASSY MID LWR",[["V5754106820000-2D01",0,"1"],["V0005078220000",1,"1"],["V0005078220200",1,"1"],["V0005078220400",1,"1"],["V5755386320000",2,"1"],["V5755328620000",2,"1"],["V5755326220000",2,"1"],["V0005070320000",3,"1"],["V0005070220000",3,"1"],["V5755954300000",4,"1"],["V5755953900000",5,"1"],["V5754106300200",6,"1"],["V0005025601400",7,"1"]]],[0,"V5754106700100","PANEL 9 ASSY MID LWR",[["V5754106820100-2D01",0,"1"],["V0005078220000",1,"1"],["V0005078220300",1,"1"],["V0005078220500",1,"1"],["V5755386320000",2,"1"],["V5755328620100",2,"1"],["V5755326220100",2,"1"],["V0005070320100",3,"1"],["V0005070220100",3,"1"],["V5755954300100",8,"1"],["V5755953900000",5,"1"],["V5754106300300",6,"1"],["V0005025601400",7,"1"]]],[0,"V5754106900000","PANEL 11 ASSY MID LWR",[["V5754107020000-2D01",9,"1"],["V5755326720000",10,"1"],["V5755597420000",11,"1"],["V0005070520200",12,"1"],["V5755965800000",13,"1"],["V5755965600000",14,"1"]]],[0,"V5754106900100","PANEL 11 ASSY MID LWR",[["V5754107020100-2D01",9,"1"],["V5755326720100",10,"1"],["V5755597420100",11,"1"],["V0005070520300",12,"1"],["V5755965800100",13,"1"],["V5755965600100",14,"1"]]],[0,"V5754107100000","PANEL 14 ASSY MID LWR",[["V5754107220000-2D01",15,"1"],["V0005080520000",16,"1"],["V5755327520000",17,"1"],["V5755965400200",13,"1"],["V5755965200000",13,"1"],["V5755965000000",14,"1"],["V0005070820200",18,"1"]]],[0,"V5754107100100","PANEL 14 ASSY MID LWR",[["V5754107220100-2D01",15,"1"],["V0005080520100",16,"1"],["V5755327520100",17,"1"],["V5755965400300",13,"1"],["V5755965200100",13,"1"],["V5755965000100",14,"1"],["V0005070820300",18,"1"]]],[0,"V5754108800600","PNL 19 LWR ASSY LH",[["V5754108920200-2D01",19,"1"],["V5755250420000",20,"1"],["V5755250420000",20,"1"],["V5755252020000",21,"2"],["V0005080920000",22,"1"],["V0005080920200",22,"1"],["V0005080920400",22,"1"],["V0005080920600",22,"1"],["V0005080920800",22,"1"],["V0005080921000",22,"1"],["V0005080921200",22,"1"],["V0005080921400",22,"1"],["V5755477320000",23,"1"],["V5754225320000",24,"2"],["V0005012620200",25,"1"],["V0005023520200",25,"1"],["V0005013020200",25,"1"],["V0005013120200",25,"1"],["V5755610120000",26,"1"],["V5755610020000",26,"1"],["V5755567920000",27,"1"],["V5755594820000",27,"1"],["V5755610320000",26,"1"],["V5755610220000",26,"1"],["V5755612120000",26,"1"],["V5755609920000",26,"1"],["V5755609820000",26,"1"],["V5755594620000",26,"1"],["V0005029220000",28,"1"],["V0005029420000",28,"1"],["V5755966000000",29,"1"]]],[0,"V5754109100600","PNL 19 LWR ASSY RH",[["V5754109220200-2D01",19,"1"],["V5755250420000",20,"2"],["V5755252020000",21,"2"],["V0005080920100",22,"1"],["V0005080920200",22,"1"],["V0005080920500",22,"1"],["V0005080920700",22,"1"],["V0005080920900",22,"1"],["V0005080921100",22,"1"],["V0005080921300",22,"1"],["V0005080921400",22,"1"],["V5755477320100",23,"1"],["V5754225320000",24,"2"],["V0005012620300",25,"1"],["V0005023520300",25,"1"],["V0005013020300",25,"1"],["V0005013120300",25,"1"],["V5755610120100",26,"1"],["V5755610020100",26,"1"],["V5755567920000",27,"1"],["V5755594820000",27,"1"],["V5755610320100",26,"1"],["V5755610220100",26,"1"],["V5755612120100",26,"1"],["V5755609920100",26,"1"],["V5755609820100",26,"1"],["V5755594620100",26,"1"],["V0005029220100",28,"1"],["V0005029420100",28,"1"],["V5755966000100",29,"1"]]],[0,"V5754109400400","PNL 21 INBD LWR ASSY",[["V5754109520200-2D01",30,"1"],["V0005081120000",31,"1"],["V0005081120200",31,"1"],["V0005081120400",31,"1"],["V5755479120000",32,"1"],["V5755866620200",33,"1"],["V0005013220200",25,"1"],["V5755594920000",26,"1"],["V5755610820000",26,"1"],["V5755610720000",26,"1"],["V5755610620000",26,"1"],["V0005023620000",25,"1"],["V5754225320000",24,"1"]]],[0,"V5754109400500","PNL 21 INBD LWR ASSY",[["V5754109520300-2D01",34,"1"],["V0005081120100",31,"1"],["V0005081120200",31,"1"],["V0005081120500",31,"1"],["V5755479120000",32,"1"],["V5755866620200",33,"1"],["V0005013220300",25,"1"],["V5755594920100",26,"1"],["V5755610820100",26,"1"],["V5755610720100",26,"1"],["V5755610620100",26,"1"],["V0005023620100",25,"1"],["V5754225320000",24,"1"]]],[0,"V5754109700400","PNL 21 OUTBD LWR ASSY",[["V5754109820200-2D01",35,"1"],["V0005081220000",36,"1"],["V0005081220200",36,"1"],["V0005081220400",36,"1"],["V0005081220600",36,"1"],["V5755481520000",37,"1"],["V5755866620200",33,"1"],["V5754225320000",24,"1"],["V0005013320200",25,"1"],["V0005012820000",25,"1"]]],[0,"V5754109700500","PNL 21 OUTBD LWR ASSY",[["V5754109820300-2D01",38,"1"],["V0005081220000",36,"1"],["V0005081220200",36,"1"],["V0005081220500",36,"1"],["V0005081220700",36,"1"],["V5755481520100",37,"1"],["V5755866620200",33,"1"],["V5754225320000",24,"1"],["V0005013320300",25,"1"],["V0005012820100",25,"1"]]],[1,"V5754112900000","PANEL 10 ASSY MID LWR",[["V5754113020000-2D01",39,"1"],["V0005078320000",40,"1"],["V0005078320200",40,"1"],["V5755326320000",41,"1"],["V5755597320000",11,"1"],["V5755326420000",41,"1"],["V0005070420000",42,"1"],["V5755964700000",13,"1"],["V5755964900000",14,"1"],["V0005025600200",7,"1"]]],[1,"V5754112900100","PANEL 10 ASSY MID LWR",[["V5754113020100-2D01",43,"1"],["V0005078320100",40,"1"],["V0005078320300",40,"1"],["V5755326320100",41,"1"],["V5755597320000",11,"1"],["V5755326420100",41,"1"],["V0005070420100",42,"1"],["V5755964700100",13,"1"],["V5755964900000",14,"1"],["V0005025600200",7,"1"]]],[1,"V5754113200200","PANEL 12 ASSY MID LWR",[["V5754113320200-2D01",44,"1"],["V0005078420000",45,"1"],["V0005078420200",45,"1"],["V0005078420400",45,"1"],["V0005078420600",45,"1"],["V0005070620000",46,"1"],["V5755327020000",47,"1"],["V5755964100000",13,"1"],["V5755964300000",14,"1"],["V5754138000000",48,"1"],["V5755600320000",49,"1"],["V0005026000600",7,"1"]]],[1,"V5754113200300","PANEL 12 ASSY MID LWR",[["V5754113320300-2D01",50,"1"],["V0005078420000",45,"1"],["V0005078420300",45,"1"],["V0005078420400",45,"1"],["V0005078420700",45,"1"],["V0005070620100",46,"1"],["V5755327020100",47,"1"],["V5755964100100",13,"1"],["V5755964300100",14,"1"],["V5754138000100",48,"1"],["V5755600320000",49,"1"],["V0005026000600",7,"1"]]],[1,"V5754113500000","PANEL 13 ASSY MID LWR",[["V5754113620000-2D01",51,"1"],["V5755327120000",52,"1"],["V5755327220000",52,"1"],["V0005080420000",53,"1"],["V0005080420200",53,"1"],["V0005080420400",53,"1"],["V0005080420600",53,"1"],["V0005070720000",54,"1"],["V0005026000800",7,"1"],["V5755964500000",13,"1"]]],[1,"V5754113500100","PANEL 13 ASSY MID LWR",[["V5754113620100-2D01",51,"1"],["V5755327120000",52,"1"],["V5755327220100",52,"1"],["V0005080420100",53,"1"],["V0005080420300",53,"1"],["V0005080420500",53,"1"],["V0005080420600",53,"1"],["V0005070720100",54,"1"],["V0005026000800",7,"1"],["V5755964500100",13,"1"]]],[1,"V5754113800000","PANEL 15 ASSY MID LWR",[["V5754113920000-2D01",55,"1"],["V0005080620000",56,"1"],["V0005080620200",56,"1"],["V0005080620400",56,"1"],["V0005080620600",56,"1"],["V5755328120000",57,"1"],["V0005057520000",58,"1"],["V5755875020000",59,"1"],["V5755956000000",14,"1"],["V5755963700000",13,"1"],["V5755963900200",13,"1"],["V0005025800400",60,"1"],["V0005025800600",60,"1"],["V0005025800800",60,"1"]]],[1,"V5754113800100","PANEL 15 ASSY MID LWR",[["V5754113920100-2D01",55,"1"],["V0005080620000",56,"1"],["V0005080620300",56,"1"],["V0005080620400",56,"1"],["V0005080620700",56,"1"],["V5755328120100",57,"1"],["V0005057520100",58,"1"],["V5755875020100",59,"1"],["V5755956000100",14,"1"],["V5755963700100",13,"1"],["V5755963900300",13,"1"],["V0005025800400",60,"1"],["V0005025800600",60,"1"],["V0005025800800",60,"1"]]],[1,"V5754114100200","PANEL 16 ASSY MID LWR",[["V5754114220000-2D01",61,"1"],["V0005080720000",62,"1"],["V0005080720200",62,"1"],["V0005080720400",62,"1"],["V0005080720600",62,"1"],["V0005080720800",62,"1"],["V0005080721000",62,"1"],["V5755328420000",63,"1"],["V5754138120000",62,"1"],["V0005018120000",62,"1"],["V0005018220000",63,"1"],["V0005018320000",62,"1"],["V0005018420000",63,"1"],["V0005018020000",63,"1"],["V0005057620000",64,"1"],["V5755604820000",65,"1"],["V5755604820200",66,"1"],["V5755875120000",67,"1"],["V5755963400000",13,"1"],["V5755963200000",13,"1"],["V5755963000000",13,"1"],["V0005025800000",68,"1"],["V0005025800200",68,"1"],["V0005026100000",7,"1"],["V5755584520000",69,"15"]]],[1,"V5754114100300","PANEL 16 ASSY MID LWR",[["V5754114220100-2D01",61,"1"],["V0005080720000",62,"1"],["V0005080720300",62,"1"],["V0005080720500",62,"1"],["V0005080720700",62,"1"],["V0005080720800",62,"1"],["V0005080721100",62,"1"],["V5755328420100",63,"1"],["V5754138120100",62,"1"],["V0005018120100",62,"1"],["V0005018220100",63,"1"],["V0005018320100",62,"1"],["V0005018420100",63,"1"],["V0005018020100",63,"1"],["V0005057620100",64,"1"],["V5755604820000",65,"1"],["V5755604820300",66,"1"],["V5755875120100",67,"1"],["V5755963400100",13,"1"],["V5755963200100",13,"1"],["V5755963000100",13,"1"],["V0005025800000",68,"1"],["V0005025800200",68,"1"],["V0005026100000",7,"1"],["V5755584520000",69,"15"]]],[1,"V5754115700200","PANEL 20 LOWER ASSY",[["V5754115820200-2D01",70,"1"],["V0005081021000",71,"1"],["V0005081020800",71,"1"],["V0005081020600",71,"1"],["V0005081020400",71,"1"],["V0005081020200",71,"1"],["V0005081020000",71,"1"],["V5755477320100",23,"1"],["V5755479120000",32,"1"],["V0005012720000",25,"1"]]],[1,"V5754115700300","PANEL 20 LOWER ASSY",[["V5754115820300-2D01",70,"1"],["V0005081021000",71,"1"],["V0005081020800",71,"1"],["V0005081020700",71,"1"],["V0005081020500",71,"1"],["V0005081020300",71,"1"],["V0005081020000",71,"1"],["V5755477320000",23,"1"],["V5755479120000",32,"1"],["V0005012720100",25,"1"]]],[1,"V5754116000200","PANEL 22 LOWER ASSY",[["V5754116120200-2D01",72,"1"],["V0005081320000",73,"1"],["V0005081320300",73,"1"],["V0005081320400",73,"1"],["V0005081320700",73,"1"],["V0005081320800",73,"1"],["V0005081321000",73,"1"],["V0005081321200",73,"1"],["V0005081321400",73,"1"],["V0005081321600",73,"1"],["V5755481520100",37,"1"],["V0005012920000",25,"1"]]],[1,"V5754116000300","PANEL 22 LOWER ASSY",[["V5754116120300-2D01",72,"1"],["V0005081320000",73,"1"],["V0005081320200",73,"1"],["V0005081320400",73,"1"],["V0005081320600",73,"1"],["V0005081320800",73,"1"],["V0005081321100",73,"1"],["V0005081321300",73,"1"],["V0005081321400",73,"1"],["V0005081321700",73,"1"],["V5755481520000",37,"1"],["V0005012920100",25,"1"]]],[1,"V5754170900000","PANEL ACCESS 5A ASSY",[["V5754171020000-2D01",74,"1"]]],[1,"V5754170900100","PANEL ACCESS 5A ASSY",[["V5754171020100-2D01",74,"1"]]],[1,"V5754171100000","PANEL ACCESS 6B ASSY",[["V5754171220000-2D01",75,"1"]]],[1,"V5754171100100","PANEL ACCESS 6B ASSY",[["V5754171220100-2D01",76,"1"]]],[0,"V5754171300000","PANEL ACCESS 6A ASSY",[["V5754171420000-2D01",77,"1"]]],[0,"V5754171300100","PANEL ACCESS 6A ASSY",[["V5754171420100-2D01",78,"1"]]],[2,"V5754171300200","PANEL ACCESS 6A ASSY",[["V5754171420200-2D01",79,"1"]]],[2,"V5754171300300","PANEL ACCESS 6A ASSY",[["V5754171420300-2D01",80,"1"]]],[2,"V5755783900600","PANEL 19 LOWER ASSY",[["V5755784020400-2D01",81,"1"],["V5755250420000",20,"1"],["V5755250420000",20,"1"],["V5755252020000",21,"2"],["V0005064020000",82,"1"],["V0005082320000",83,"1"],["V0005082320200",83,"1"],["V0005082320400",83,"1"],["V0005082320600",83,"1"],["V0005082320800",83,"1"],["V5755731420000",83,"1"],["V5755731420200",83,"1"],["V5755997620000",84,"1"],["V5755997820000",84,"1"],["V5755584520000",69,"19"]]],[2,"V5755784200600","PANEL 20 LOWER ASSY",[["V5755784320400-2D01",85,"1"],["V5755997820000",84,"1"],["V0005064120000",82,"1"],["V0005082420000",86,"1"],["V0005082420200",86,"1"],["V0005082420400",86,"1"],["V0005082420600",86,"1"],["V0005082420800",86,"1"],["V5755997620100",84,"1"],["V5755732220000",87,"1"]]],[2,"V5755784200700","PANEL 20 LOWER ASSY",[["V5755784320500-2D01",85,"1"],["V5755997820000",84,"1"],["V0005064120100",82,"1"],["V0005082420100",86,"1"],["V0005082420300",86,"1"],["V0005082420400",86,"1"],["V0005082420600",86,"1"],["V0005082420900",86,"1"],["V5755997620000",84,"1"],["V5755732220000",87,"1"]]],[3,"V5755784500600","PANEL 21 LOWER ASSY",[["V5755784620400-2D01",88,"1"],["V0005063920000",89,"1"],["V0005064320000",90,"1"],["V0005064320200",90,"1"],["V0005082520000",91,"1"],["V0005082520200",91,"1"],["V0005082520400",91,"1"],["V0005082520600",91,"1"],["V0005082522000",91,"1"],["V0005082522200",91,"1"],["V0005082522400",91,"1"],["V0005082522600",91,"1"],["V5755732220000",87,"1"],["V5755732320000",92,"1"]]],[3,"V5755784500700","PANEL 21 LOWER ASSY",[["V5755784620500-2D01",88,"1"],["V0005063920000",89,"1"],["V0005064320000",90,"1"],["V0005064320200",90,"1"],["V0005082520000",91,"1"],["V0005082520200",91,"1"],["V0005082520400",91,"1"],["V0005082520700",91,"1"],["V0005082522100",91,"1"],["V0005082522300",91,"1"],["V0005082522500",91,"1"],["V0005082522700",91,"1"],["V5755732320100",92,"1"],["V5755732220000",87,"1"]]],[2,"V5755784800600","PANEL 22 LOWER ASSY",[["V5755784920400-2D01",93,"1"],["V0005064320400",90,"1"],["V0005064520000",82,"1"],["V0005082620000",94,"1"],["V0005082620200",94,"1"],["V0005082620400",94,"1"],["V0005082620600",94,"1"],["V0005082620800",94,"1"],["V0005082621000",94,"1"],["V5755732420000",95,"1"],["V5755732520000",95,"1"],["V5755732320100",92,"1"]]],[2,"V5755784800700","PANEL 22 LOWER ASSY",[["V5755784920500-2D01",93,"1"],["V0005064320400",90,"1"],["V0005064520100",82,"1"],["V0005082620100",94,"1"],["V0005082620200",94,"1"],["V0005082620500",94,"1"],["V0005082620600",94,"1"],["V0005082620900",94,"1"],["V0005082621100",94,"1"],["V5755732420100",95,"1"],["V5755732520000",95,"1"],["V5755732320000",92,"1"]]],[2,"V5755785100600","PANEL 23 LOWER ASSY",[["V5755785220400-2D01",96,"1"],["V0005082720000",97,"1"],["V0005082720200",97,"1"],["V0005082720400",97,"1"],["V0005082720600",97,"1"],["V0005082720800",97,"1"],["V5755732420100",95,"1"],["V5755732520000",95,"1"],["V5755997720000",98,"1"],["V0005064620000",82,"1"]]],[2,"V5755785100700","PANEL 23 LOWER ASSY",[["V5755785220500-2D01",96,"1"],["V0005082720100",97,"1"],["V0005082720300",97,"1"],["V0005082720500",97,"1"],["V0005082720700",97,"1"],["V0005082720900",97,"1"],["V5755732420000",95,"1"],["V5755732520000",95,"1"],["V5755997720100",99,"1"],["V0005064620100",82,"1"]]],[3,"V5755785400600","PANEL 24 LOWER ASSY",[["V5755785520400-2D01",100,"1"],["V0005082820000",101,"1"],["V0005082820200",101,"1"],["V0005082820400",101,"1"],["V0005082820600",101,"1"],["V0005082820800",101,"1"],["V0005082821000",101,"1"],["V0005082821200",101,"1"],["V0005082821400",101,"1"],["V0005082821600",101,"1"],["V0005082821800",101,"1"],["V0005082822000",101,"1"],["V5755997720100",99,"1"],["V5755856020000",101,"1"],["V5755855920000",102,"1"],["V0005064320600",90,"1"],["V0005064320800",90,"1"],["V0005063920000",89,"1"]]],[3,"V5755785400700","PANEL 24 LOWER ASSY",[["V5755785520500-2D01",100,"1"],["V0005082820100",103,"1"],["V0005082820200",101,"1"],["V0005082820400",101,"1"],["V0005082820600",101,"1"],["V0005082820800",101,"1"],["V0005082821100",103,"1"],["V0005082821300",103,"1"],["V0005082821500",103,"1"],["V0005082821700",103,"1"],["V0005082821900",103,"1"],["V0005082822100",103,"1"],["V5755997720000",98,"1"],["V5755856020100",98,"1"],["V5755855920000",102,"1"],["V0005064320600",90,"1"],["V0005064320800",90,"1"],["V0005063920000",89,"1"]]],[2,"V5755820500600","PANEL 19 LOWER ASSY",[["V5755820620400-2D01",104,"1"],["V5755250420000",20,"1"],["V5755250420000",20,"1"],["V5754158020000",21,"2"],["V0005064020200",82,"1"],["V0005082320100",83,"1"],["V0005082320500",83,"1"],["V0005082320700",83,"1"],["V0005082320900",83,"1"],["V5755731420100",83,"1"],["V5755731420300",83,"1"],["V0005082320200",83,"1"],["V5755997820000",84,"1"],["V5755997620100",84,"1"],["V5755584520000",69,"19"]]],[2,"V5755841600400","PANEL 10 ASSY MID LWR",[["V5755841720200-2D01",105,"1"],["V0005063220000",106,"1"],["V0005081620000",107,"1"],["V0005081620200",107,"1"],["V0005081622000",107,"1"],["V0005081622200",107,"1"],["V5755986920100",108,"1"],["V5755867000000",109,"1"],["V5755841900000",109,"1"],["V5755867100000",109,"1"]]],[2,"V5755841600500","PANEL 10 ASSY MID LWR",[["V5755841720300-2D01",110,"1"],["V0005063220100",106,"1"],["V0005081620100",107,"1"],["V0005081620200",107,"1"],["V0005081622100",107,"1"],["V0005081622300",107,"1"],["V5755986920000",108,"1"],["V5755867000100",109,"1"],["V5755841900100",109,"1"],["V5755867100000",109,"1"]]],[2,"V5755842000400","PANEL 12 ASSY MID LWR",[["V5755842120200-2D01",111,"1"],["V0005081720000",112,"1"],["V0005081720200",112,"1"],["V0005081720400",112,"1"],["V0005081720600",112,"1"],["V0005081720800",112,"1"],["V0005081721000",112,"1"],["V0005081721200",112,"1"],["V0005081721400",112,"1"],["V0005081722000",112,"1"],["V0005081722200",112,"1"],["V5755987020000",113,"1"],["V0005063320000",114,"1"],["V5755841400000",109,"1"],["V5755841500000",109,"1"],["V5755842600000",109,"1"],["V5755842800000",14,"1"]]],[2,"V5755842000500","PANEL 12 ASSY MID LWR",[["V5755842120300-2D01",111,"1"],["V0005081720100",112,"1"],["V0005081720200",112,"1"],["V0005081720400",112,"1"],["V0005081720600",112,"1"],["V0005081720800",112,"1"],["V0005081721000",112,"1"],["V0005081721200",112,"1"],["V0005081721400",112,"1"],["V0005081722100",112,"1"],["V0005081722300",112,"1"],["V5755987020100",113,"1"],["V0005063320100",114,"1"],["V5755841400100",109,"1"],["V5755841500100",109,"1"],["V5755842600100",109,"1"],["V5755842800100",14,"1"]]],[3,"V5755842200600","PANEL 13 ASSY MID LWR",[["V5755842320400-2D01",115,"1"],["V0005063520000",116,"1"],["V0005081820000",117,"1"],["V0005081820200",117,"1"],["V0005081820400",117,"1"],["V0005081820600",117,"1"],["V0005081820800",117,"1"],["V0005081821000",117,"1"],["V0005081822000",117,"1"],["V0005081822200",117,"1"],["V5755987020100",113,"1"],["V5755987120000",118,"1"],["V5755842900000",14,"1"]]],[3,"V5755842200700","PANEL 13 ASSY MID LWR",[["V5755842320500-2D01",119,"1"],["V0005063520000",116,"1"],["V0005081820100",117,"1"],["V0005081820200",117,"1"],["V0005081820500",117,"1"],["V0005081820600",117,"1"],["V0005081820900",117,"1"],["V0005081821100",117,"1"],["V0005081822100",117,"1"],["V0005081822300",117,"1"],["V5755987020000",113,"1"],["V5755987120100",118,"1"],["V5755842900000",14,"1"]]],[3,"V5755842400400","PANEL 15 ASSY MID LWR",[["V5755842520200-2D01",55,"1"],["V0005082020800",120,"1"],["V0005082020600",120,"1"],["V0005082020400",120,"1"],["V0005082022200",120,"1"],["V0005082020200",120,"1"],["V0005082022000",120,"1"],["V0005082020000",120,"1"],["V5755987220000",121,"1"],["V0005063720000",122,"1"],["V5755842700000",109,"1"],["V5755844300000",109,"1"],["V5755844200000",14,"1"],["V0005025800400",60,"1"],["V0005058200200",7,"1"],["V0005058200400",7,"1"]]],[3,"V5755842400500","PANEL 15 ASSY MID LWR",[["V5755842520300-2D01",55,"1"],["V0005082020800",120,"1"],["V0005082020600",120,"1"],["V0005082020400",120,"1"],["V0005082022300",120,"1"],["V0005082020200",120,"1"],["V0005082022100",120,"1"],["V0005082020100",120,"1"],["V5755987220100",121,"1"],["V0005063720100",122,"1"],["V5755842700000",109,"1"],["V5755844300100",109,"1"],["V5755844200100",14,"1"],["V0005025800400",60,"1"],["V0005058200200",7,"1"],["V0005058200400",7,"1"]]],[3,"V5755843000600","PANEL 16 ASSY MID LWR",[["V5755843120400-2D01",123,"1"],["V0005082120000",124,"1"],["V0005082120200",124,"1"],["V0005082120400",124,"1"],["V0005082120600",124,"1"],["V0005082120800",124,"1"],["V0005082121000",124,"1"],["V0005082122000",124,"1"],["V0005082122200",124,"1"],["V5755987220100",121,"1"],["V5754054220200",124,"1"],["V5754054820000",124,"1"],["V0005063820000",125,"1"],["V5755584520000",69,"2"],["V5755843600000",109,"1"],["V5755844000000",109,"1"],["V5755869100000",109,"1"],["V0005058000000",7,"1"],["V0005058200000",7,"2"]]],[3,"V5755843000700","PANEL 16 ASSY MID LWR",[["V5755843120500-2D01",123,"1"],["V0005082120000",124,"1"],["V0005082120200",124,"1"],["V0005082120400",124,"1"],["V0005082120700",124,"1"],["V0005082120900",124,"1"],["V0005082121100",124,"1"],["V0005082122100",124,"1"],["V0005082122300",124,"1"],["V5755987220000",121,"1"],["V5754054220200",124,"1"],["V5754054820100",124,"1"],["V0005063820100",125,"1"],["V5755584520000",69,"2"],["V5755843600000",109,"1"],["V5755844000000",109,"1"],["V5755869100100",109,"1"],["V0005058000000",7,"1"],["V0005058200000",7,"2"]]],[2,"V5755843200400","PANEL 9 ASSY MID LWR",[["V5755843320200-2D01",126,"1"],["V0005063020000",127,"1"],["V0005063120000",127,"1"],["V0005081520000",128,"1"],["V0005081520200",128,"1"],["V0005081520400",128,"1"],["V0005081520600",128,"1"],["V0005081522000",128,"1"],["V5754013620000",128,"1"],["V5754013720000",128,"1"],["V5754015020000",128,"1"],["V5755986920000",108,"1"],["V5754131600000",129,"1"],["V5755843800000",14,"1"],["V5755982800000",5,"1"],["V5755584520000",69,"4"],["V0005058701000",7,"1"]]],[2,"V5755843200500","PANEL 9 ASSY MID LWR",[["V5755843320300-2D01",126,"1"],["V0005063020100",127,"1"],["V0005063120000",127,"1"],["V0005081520000",128,"1"],["V0005081520300",128,"1"],["V0005081520500",128,"1"],["V0005081520600",128,"1"],["V0005081522100",128,"1"],["V5754013620100",128,"1"],["V5754013720100",128,"1"],["V5754015020100",128,"1"],["V5755986920100",108,"1"],["V5754131600100",129,"1"],["V5755843800100",14,"1"],["V5755982800000",5,"1"],["V5755584520000",69,"4"],["V0005058701000",7,"1"]]],[2,"V5755843400400","PANEL 14 ASSY MID LWR",[["V5755843520200-2D01",130,"1"],["V5755987120100",118,"1"],["V0005063620000",131,"1"],["V0005081920000",132,"1"],["V0005081920200",132,"1"],["V0005081920400",132,"1"],["V5755843700000",14,"1"],["V5755843900000",109,"1"],["V5755844100000",109,"1"]]],[2,"V5755843400500","PANEL 14 ASSY MID LWR",[["V5755843520300-2D01",130,"1"],["V5755987120000",118,"1"],["V0005063620100",131,"1"],["V0005081920100",132,"1"],["V0005081920300",132,"1"],["V0005081920500",132,"1"],["V5755843700100",14,"1"],["V5755843900000",109,"1"],["V5755844100100",109,"1"]]]]};
+const PC=['#1f4e9c','#2e8b7a','#c2410c','#7a3e9d'],CODE=['B.900','F.900','B.1000','F.1000'],CARROS=['0','1','2','3','4','Rak'],TINT=['','#fde68a','#bfdbfe','#bbf7d0','#fecaca','#e9d5ff'];
+const PD={};D.n.forEach(p=>{PD[p[1]]=p[2];p[3].forEach(m=>PD[m[0]]=D.d[m[1]])});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BASE=['0','1','2','3','4','RACK'];let carros=BASE.slice(),cur=null,stamp='',tf='',tfName='',dsel=-1;const vis=()=>pages.filter(p=>p.carro===cur);
+let pages=[],uid=1,act=null,prog=-1,open=new Set,sel=new Set,zoom=0,hist=[];
+const newRow=o=>Object.assign({id:uid++,tapa:'',op:'',v:'',pns:[],c:0},o||{});
+const newPage=c=>({id:uid++,carro:c||cur||'1',rows:Array.from({length:24},()=>newRow())});
+try{const s=JSON.parse(localStorage.getItem('faltantes-v1'));if(s&&s.pages){pages=s.pages;uid=s.uid||1000;if(Array.isArray(s.carros)&&s.carros.length)carros=s.carros;stamp=s.stamp||''}}catch(e){}
+pages.forEach(p=>{if(p.carro==='Rak')p.carro='RACK';if(!carros.includes(p.carro))carros.push(p.carro)});
+const save=()=>{try{localStorage.setItem('faltantes-v1',JSON.stringify({pages,uid,carros,stamp}))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(pages));if(hist.length>50)hist.shift()};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+$('#codes').innerHTML=CODE.map(c=>`<option value="${c}">`).join('');
+const DM=['corta','completa','oculta'];let dm='corta';try{dm=localStorage.getItem('faltantes-dm')||'corta'}catch(e){}
+const KEEP=/\d|^(LH|RH|INBD|OUTBD)$/;
+const shortTapa=d=>d.replace(/\bPNL\b/,'PANEL').split(/\s+/).filter(x=>!/^(ASSY|MID|LWR|LOWER)$/.test(x)).map(x=>KEEP.test(x)?x:x[0]+x.slice(1).toLowerCase()).join(' ');
+const tapaOf=d=>dm==='completa'?d:shortTapa(d);
+const cut=s=>{s=s.replace(/SEMI MANUF\.?\s*/i,'').replace(/MACHINED\s*/i,'').trim();return s.length>26?s.slice(0,25)+'…':s};
+const descOf=p=>dm==='oculta'?'':dm==='corta'?cut(PD[p]||''):(PD[p]||'');
+$('#tapas').innerHTML=[...new Set(D.n.map(p=>shortTapa(p[2])))].map(t=>`<option value="${esc(t)}">`).join('');
+$('#bDesc').textContent='Desc: '+dm;
+$('#pns').innerHTML=Object.keys(PD).map(k=>`<option value="${esc(k)}">${esc(PD[k])}</option>`).join('');
+
+/* ---------- hoja ---------- */
+function carroUI(pg){return`<span class="cb">${esc(pg.carro)}</span>`}
+function carroUIold(pg){
+  if(CARROS.includes(pg.carro))return`<select data-f="carro" aria-label="Carro">${CARROS.map(c=>`<option ${c===pg.carro?'selected':''}>${c}</option>`).join('')}<option value="__o">Otro…</option></select>`;
+  return`<input class="cin" data-f="carro" value="${esc(pg.carro)}" aria-label="Carro"><button class="ctl" data-a="cl" title="Volver a la lista">↺</button>`}
+const RO=()=>matchMedia("(max-width:820px)").matches?" readonly":"";
+function rowHTML(r){
+  return`<div class="rw ${act===r.id?'act':''}" data-r="${r.id}" style="background:${TINT[r.c]||'transparent'}"><div class="ctl rc"><button data-a="xr" title="Quitar fila">✕</button><button data-a="cr" title="Color">◐</button></div>
+<input${RO()} data-f="tapa" list="tapas" value="${esc(r.tapa)}" aria-label="Tapa"><input${RO()} data-f="op" value="${esc(r.op)}" aria-label="O.P."><input${RO()} data-f="v" list="codes" value="${esc(r.v)}" aria-label="V">
+<div class="pc">${r.pns.map((p,i)=>`<div class="pn"><span>${esc(p)}</span><small>${esc(descOf(p))}</small><button class="ctl" data-a="xp" data-i="${i}" aria-label="Quitar ${esc(p)}">✕</button></div>`).join('')}${pnInput(r)}</div></div>`}
+function render(){
+  updTsel();$('#paper').innerHTML=vis().map((pg,pi)=>`<section class="pg" data-p="${pg.id}"><div class="tt">CARRO ${carroUI(pg)} FALTANTES P.G. ${pi+1}${vis().length>1?'<button class="ctl np" data-a="xg">Quitar página</button>':''}</div>
+<div class="tb"><div class="th"><b>TAPA</b><b>O.P.</b><b>V</b><b>P.N</b></div>${pg.rows.filter(rowVis).map(rowHTML).join('')}</div>${tf?'<div class="ctl ab"><button data-a="ar">+ Fila de esta tapa</button></div>':'<div class="ctl ab"><button data-a="ar">+ Fila</button><button data-a="ar4">+ 4 filas</button><button data-a="fill">Rellenar hoja</button><button class="split" data-a="split">Repartir filas sobrantes</button></div>'}</section>`).join('');
+  fit();fitAll();let ov=0;document.querySelectorAll('.pg').forEach(g=>{const t=g.querySelector('.tb'),o=t.scrollHeight>t.clientHeight+1;t.classList.toggle('over',o);g.classList.toggle('over',o);if(o)ov++});document.body.classList.toggle('has-over',ov>0);if(ov&&$('#edw').hidden)toast('Página llena: pulsa Repartir filas')}
+function fit(){const f=zoom||Math.min(1,($('#scroller').clientWidth-24)/813),fi=$('#fit');fi.style.transform=`scale(${f})`;fi.style.height=$('#paper').offsetHeight*f+'px';fi.dataset.f=f}
+const findRow=id=>{for(const pg of pages){const r=pg.rows.find(x=>x.id===id);if(r)return[pg,r]}return[]};
+function place(data){
+  if(tf){const m=vis().flatMap(p=>p.rows.map(r=>[p,r])).find(([p,r])=>r.tapa.trim().toLowerCase()===tf);if(m&&!data.tapa){act=m[1].id;return m}tf='';tfName=''}
+  let [pg]=findRow(act);pg=pg||vis().slice(-1)[0]||pages[pages.push(newPage())-1];
+  let r=pg.rows.find(x=>!x.tapa&&!x.op&&!x.v&&!x.pns.length);
+  if(r)Object.assign(r,data);else{r=newRow(data);pg.rows.push(r)}
+  act=r.id;return[pg,r]}
+function where(pg,r){return`página ${vis().indexOf(pg)+1}, fila ${pg.rows.indexOf(r)+1}`}
+
+/* ---------- eventos hoja ---------- */
+const P=$('#paper');
+P.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f||f==='addpn'||e.target.tagName==='SELECT')return;
+  const rw=e.target.closest('.rw');if(rw){const[,r]=findRow(+rw.dataset.r);if(r)r[f]=e.target.value}else{const pg=pages.find(x=>x.id==e.target.closest('.pg').dataset.p);pg.carro=e.target.value}save()});
+function addPn(inp){const v=inp.value.trim().toUpperCase();if(!v)return;inp.value='';const rw=inp.closest('.rw'),[,r]=findRow(+rw.dataset.r);if(!r)return;
+  if(!r.pns.includes(v)){snap();r.pns.push(v);if(!r.tapa&&PD[v]){}}save();render();const n=document.querySelector(`.rw[data-r="${r.id}"] .pa`);return n}
+P.addEventListener('change',e=>{
+  if(e.target.dataset.f==='addpn'){addPn(e.target);return}
+  if(e.target.tagName==='SELECT'){const pg=pages.find(x=>x.id==e.target.closest('.pg').dataset.p);snap();
+    if(e.target.value==='__o'){pg.carro='';render();const i=document.querySelector(`.pg[data-p="${pg.id}"] .cin`);i&&i.focus()}else{pg.carro=e.target.value;save()}}});
+P.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f==='addpn'){e.preventDefault();const n=addPn(e.target);n&&n.focus()}});
+function setAct(rw){if(!rw)return;const id=+rw.dataset.r;if(act===id)return;act=id;document.querySelectorAll('.rw.act').forEach(x=>x.classList.remove('act'));rw.classList.add('act')}
+P.addEventListener('focusin',e=>setAct(e.target.closest('.rw')));
+P.addEventListener('click',e=>{if(matchMedia('(max-width:820px)').matches){const r0=e.target.closest('.rw');if(r0&&!e.target.closest('[data-a]')){setAct(r0);openEd(+r0.dataset.r);return}}setAct(e.target.closest('.rw'));const b=e.target.closest('[data-a]');if(!b)return;
+  const pgEl=b.closest('.pg'),pg=pages.find(x=>x.id==pgEl.dataset.p),rw=b.closest('.rw'),[,r]=rw?findRow(+rw.dataset.r):[];const a=b.dataset.a;snap();
+  if(a==='ar'){const n=newRow(tf?{tapa:tfName}:{});pg.rows.push(n);act=n.id}
+  else if(a==='ar4'){for(let i=0;i<4;i++)pg.rows.push(newRow())}
+  else if(a==='fill'){const tb=pgEl.querySelector('.tb'),ab=pgEl.querySelector('.ab'),lim=pgEl.clientHeight-parseFloat(getComputedStyle(pgEl).paddingBottom)-(ab?ab.offsetHeight+8:0),n=Math.max(0,Math.floor((lim-(tb.offsetTop+tb.offsetHeight))/34));for(let i=0;i<n;i++)pg.rows.push(newRow());toast(n?n+' filas añadidas':'La página ya está llena')}
+  else if(a==='split'){const q=repartir();toast(q.moved?q.moved+(q.moved==1?' fila pasada':' filas pasadas')+' a la página siguiente':q.removed?'Quitadas filas vacías sobrantes':'No se puede repartir más')}
+  else if(a==='xr'){pg.rows.splice(pg.rows.indexOf(r),1);if(act===r.id)act=null}
+  else if(a==='cr')r.c=(r.c+1)%TINT.length;
+  else if(a==='xp')r.pns.splice(+b.dataset.i,1);
+  else if(a==='xg'){pages.splice(pages.indexOf(pg),1)}
+  else if(a==='cl')pg.carro='1';
+  save();render()});
+
+/* ---------- base de datos ---------- */
+function renderChips(){$('#chips').innerHTML=`<button data-p="-1" class="${prog<0?'on':''}">Todos</button>`+D.p.map((p,i)=>`<button data-p="${i}" class="${prog==i?'on':''}" style="--c:${PC[i]}">${esc(p)}</button>`).join('')}
+function selbar(){$('#selbar').style.display=sel.size?'flex':'none';$('#bAct').textContent=`A la fila activa (${sel.size})`}
+function renderList(){
+  const t=$('#q').value.trim().toLowerCase();let h='';
+  D.n.forEach((p,i)=>{
+    if(prog>=0&&p[0]!=prog)return;if(dsel>=0&&i!==dsel)return;
+    const ph=(p[1]+p[2]).toLowerCase().includes(t);
+    if(t&&!ph&&!p[3].some(m=>(m[0]+D.d[m[1]]).toLowerCase().includes(t)))return;
+    const o=dsel>=0||open.has(i)||(t&&!ph);
+    h+=`<div class="pr"><div class="ph" data-i="${i}" style="--c:${PC[p[0]]}"><div><b>${esc(p[1])}</b><small>${esc(p[2])} · ${esc(D.p[p[0]])} · ${p[3].length} piezas</small></div><div class="bs"><button data-tp="${i}">Tapa</button><button data-pp="${i}">P.N</button><button data-add="${i}">+ Fila</button></div></div>`;
+    if(o)h+=p[3].map((m,j)=>{if(t&&!ph&&!(m[0]+D.d[m[1]]).toLowerCase().includes(t))return'';const k=i+'|'+j;
+      return`<label class="mt"><input type="checkbox" data-k="${k}" ${sel.has(k)?'checked':''}><span><b>${esc(m[0])}</b> ×${esc(m[2])}<small>${esc(D.d[m[1]])}</small></span><button class="b1" data-m1="${k}">+ P.N</button></label>`}).join('');
+    h+='</div>'});
+  if(dsel>=0&&h)h=`<div class="selall"><b>${esc(shortTapa(D.n[dsel][2]))} · ${esc(D.n[dsel][1])}</b><button data-all="1">Marcar todos</button><button data-none="1">Quitar marcas</button></div>`+h;
+  $('#list').innerHTML=h||'<p class="hint">Sin resultados.</p>';selbar()}
+$('#q').oninput=renderList;
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;prog=+b.dataset.p;dsel=-1;$('#dsel').value='';renderChips();renderList()};
+$('#list').onclick=e=>{
+  if(e.target.closest('[data-all]')){D.n[dsel][3].forEach((_,j)=>sel.add(dsel+'|'+j));renderList();return}
+  if(e.target.closest('[data-none]')){D.n[dsel][3].forEach((_,j)=>sel.delete(dsel+'|'+j));renderList();return}
+  const tp=e.target.closest('[data-tp]'),pp=e.target.closest('[data-pp]'),m1=e.target.closest('[data-m1]');
+  if(tp||pp||m1){snap();let[pg,r]=findRow(act);if(!r)[pg,r]=place({});
+    if(tp){const p=D.n[+tp.dataset.tp];r.tapa=tapaOf(p[2]);r.v=CODE[p[0]]}
+    else if(pp){const p=D.n[+pp.dataset.pp];if(!r.pns.includes(p[1]))r.pns.push(p[1])}
+    else{const[i,j]=m1.dataset.m1.split('|').map(Number),pn=D.n[i][3][j][0];if(!r.pns.includes(pn))r.pns.push(pn)}
+    save();render();toast('Pegado en '+where(pg,r));return}
+  const add=e.target.closest('[data-add]');
+  if(add){const p=D.n[+add.dataset.add];snap();const[pg,r]=place({tapa:tapaOf(p[2]),v:CODE[p[0]],pns:[p[1]]});save();render();toast('Añadido en '+where(pg,r));return}
+  const ck=e.target.closest('input[data-k]');if(ck){ck.checked?sel.add(ck.dataset.k):sel.delete(ck.dataset.k);selbar();return}
+  const ph=e.target.closest('.ph');if(ph){const i=+ph.dataset.i;open.has(i)?open.delete(i):open.add(i);renderList()}};
+function selPns(){const by={};sel.forEach(k=>{const[i,j]=k.split('|').map(Number);(by[i]=by[i]||[]).push(D.n[i][3][j][0])});return by}
+$('#bAct').onclick=()=>{const[pg,r]=findRow(act);if(!r){toast('Toca primero una fila de la hoja');return}
+  snap();Object.values(selPns()).flat().forEach(p=>{if(!r.pns.includes(p))r.pns.push(p)});sel.clear();save();render();renderList();toast('Añadido en '+where(pg,r))};
+$('#bNew').onclick=()=>{snap();const by=selPns();let last;Object.keys(by).forEach(i=>{const p=D.n[i];last=place({tapa:tapaOf(p[2]),v:CODE[p[0]],pns:by[i]})});sel.clear();save();render();renderList();if(last)toast('Añadido hasta '+where(...last))};
+$('#bNo').onclick=()=>{sel.clear();renderList()};
+
+/* ---------- barra superior ---------- */
+function view(v){document.body.dataset.v=v;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===v));setTimeout(()=>{fit();fitAll()},30)}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)view(b.dataset.t)};
+$('#bPg').onclick=()=>{snap();pages.push(newPage());save();render();toast('Página '+vis().length+' añadida')};
+$('#bDesc').onclick=function(){dm=DM[(DM.indexOf(dm)+1)%3];try{localStorage.setItem('faltantes-dm',dm)}catch(e){}this.textContent='Desc: '+dm;render()};
+$('#bUndo').onclick=()=>{if(hist.length){pages=JSON.parse(hist.pop());save();render()}};
+$('#bClear').onclick=function(){if(this.dataset.ask){snap();pages=pages.filter(p=>p.carro!==cur);pages.push(newPage());act=null;delete this.dataset.ask;this.textContent='Vaciar';save();render()}else{this.dataset.ask=1;this.textContent='¿Seguro? Otra vez';setTimeout(()=>{delete this.dataset.ask;this.textContent='Vaciar'},3000)}};
+const curF=()=>zoom||parseFloat($('#fit').dataset.f)||1;
+document.getElementById('bZ+').onclick=()=>{zoom=Math.min(2,curF()+.15);fit()};$('#bZ-').onclick=()=>{zoom=Math.max(.2,curF()-.15);fit()};$('#bFit').onclick=()=>{zoom=0;fit()};
+addEventListener('resize',fit);
+/* ---------- portada ---------- */
+function renderCover(){
+  const tiles=carros.map(c=>{const ps=pages.filter(p=>p.carro===c),n=ps.reduce((s,p)=>s+p.rows.filter(r=>r.tapa.trim()).length,0);
+    return`<div class="tile" role="button" tabindex="0" data-c="${esc(c)}"><span class="nm">${esc(c)}</span><span class="st">${n?n+(n==1?' tapa':' tapas'):'Sin tapas'}${ps.length>1?' · '+ps.length+' páginas':''}</span><label class="sl"><input type="checkbox" data-s="${esc(c)}" ${selC.has(c)?'checked':''}> Elegir</label>${BASE.includes(c)?'':`<button class="rmc" data-rm="${esc(c)}">Quitar</button>`}</div>`}).join('');
+  $('#cover').innerHTML=`<h2>Carros</h2><div class="hint" style="padding:0">Elige un carro para ver y anotar sus faltantes.</div><div class="cvb"><button id="cvUpd" class="on">Actualizar datos</button><button id="cvSend">Enviar mis datos</button><span class="hint" id="stamp" style="padding:0"></span></div><div class="cv-g">${tiles}</div><div class="cvb"><button id="cvAll">Elegir todos</button><button id="cvShare" class="on">Enviar / Imprimir</button></div><div class="addc"><input id="nc" placeholder="Nuevo carro (ej. 5 o Rack 2)" maxlength="14" aria-label="Nuevo carro"><button id="addc" class="on">Añadir carro</button></div>`;updSel();updStamp()}
+function openCarro(c){cur=c;act=null;tf='';tfName='';if(!vis().length){pages.push(newPage());save()}document.body.dataset.cv='';$('#ttl').textContent='Carro '+c;view('sheet');render();toast('Carro '+c)}
+function goCover(){cur=null;act=null;document.body.dataset.cv='1';$('#ttl').textContent='Faltantes por carro';renderCover()}
+function addCarro(){const i=$('#nc'),v=i.value.trim();if(!v)return;if(carros.some(c=>c.toLowerCase()===v.toLowerCase())){toast('Ese carro ya existe');return}carros.push(v);save();renderCover();toast('Carro '+v+' añadido')}
+$('#cover').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]');
+  if(rm){if(rm.dataset.ask){const c=rm.dataset.rm;carros=carros.filter(x=>x!==c);pages=pages.filter(p=>p.carro!==c);save();renderCover()}else{rm.dataset.ask='1';rm.textContent='¿Seguro?';setTimeout(()=>{rm.dataset.ask='';rm.textContent='Quitar'},3000)}return}
+  if(e.target.closest('#cvUpd')){updateFromServer();return}
+  if(e.target.closest('#cvSend')){exportAll();return}
+  if(e.target.closest('.sl'))return;
+  if(e.target.closest('#cvAll')){selC=selC.size===carros.length?new Set():new Set(carros);renderCover();return}
+  if(e.target.closest('#cvShare')){shareCs=carros.filter(c=>selC.has(c));if(!shareCs.length){toast('Elige al menos un carro');return}openShare();return}
+  if(e.target.closest('#addc')){addCarro();return}
+  const t=e.target.closest('.tile');if(t)openCarro(t.dataset.c)});
+$('#cover').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nc'){addCarro();return}if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('tile')){e.preventDefault();openCarro(e.target.dataset.c)}});
+/* ---------- enviar / imprimir ---------- */
+let DL=null;try{window.claude&&claude.use('downloads').then(x=>{DL=x}).catch(()=>{})}catch(e){}
+const dataRows=()=>vis().flatMap((pg,pi)=>pg.rows.filter(r=>r.tapa||r.op||r.v||r.pns.length).map(r=>({pg:pi+1,r})));
+function buildText(){const rows=dataRows();let t=`Carro ${cur} - Faltantes\n`;if(!rows.length)return t+'(sin datos)';let last=0;rows.forEach(({pg,r})=>{if(pg!==last){t+=`\nP.G. ${pg}\nTAPA | O.P. | V | P.N\n`;last=pg}t+=`${r.tapa} | ${r.op} | ${r.v} | ${r.pns.join(', ')}\n`});return t}
+function buildCsv(){const q=s=>'"'+String(s).replace(/"/g,'""')+'"';return '\ufeff'+['Carro;Página;TAPA;O.P.;V;P.N;Descripción P.N'].concat(dataRows().flatMap(({pg,r})=>(r.pns.length?r.pns:['']).map(p=>[cur,pg,r.tapa,r.op,r.v,p,PD[p]||''].map(q).join(';')))).join('\r\n')}
+function buildPrint(){render();const c=$('#paper').cloneNode(true);c.querySelectorAll('.ctl,.pa').forEach(x=>x.remove());
+  const css=document.querySelector('style').textContent+'body{display:block;height:auto;background:#fff;color:#111}.pg{margin:0 auto 16px}';
+  return`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Carro ${esc(cur)} - Faltantes</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap"><style>${css}</style></head><body><div id="paper">${c.innerHTML}</div><script>onload=function(){setTimeout(function(){print()},500)}<\/script></body></html>`}
+async function saveFile(name,data){const mime=/\.csv$/.test(name)?'text/csv;charset=utf-8':/\.json$/.test(name)?'application/json':'text/html;charset=utf-8';const url=URL.createObjectURL(new Blob([data],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Descargado: '+name)}
+const fname=ext=>'Carro-'+String(cur).replace(/[^\w.-]+/g,'_')+'-faltantes.'+ext;
+$('#bShare').onclick=()=>{if(cur===null)return;render();const n=dataRows().length;$('#dsc').textContent=`Carro ${cur}: ${n} fila${n==1?'':'s'} con datos en ${vis().length} página${vis().length==1?'':'s'}.`;$('#gTxt').value=buildText();$('#dlg').hidden=false};
+$('#gX').onclick=()=>{$('#dlg').hidden=true};$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').hidden=true});
+$('#gMail').onclick=()=>{let b=buildText();if(b.length>1700)b=b.slice(0,1700)+'\n[Texto recortado: adjunta el CSV con todos los datos]';
+  const a=document.createElement('a');a.href='mailto:'+encodeURIComponent($('#mto').value.trim())+'?subject='+encodeURIComponent('Faltantes carro '+cur)+'&body='+encodeURIComponent(b);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();toast('Si no se abre el correo, usa Copiar texto')};
+$('#gCopy').onclick=async()=>{const t=$('#gTxt');try{await navigator.clipboard.writeText(t.value);toast('Texto copiado')}catch(e){t.focus();t.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}toast(ok?'Texto copiado':'Mantén pulsado el texto para copiarlo')}};
+$('#gCsv').onclick=()=>saveFile(fname('csv'),buildCsv());
+$('#gPrint').onclick=()=>saveFile(fname('html'),buildPrint());
+/* ---------- varios carros ---------- */
+let selC=new Set(),shareCs=[];
+const withCur=(c,f)=>{const o=cur;cur=c;try{return f()}finally{cur=o}};
+const hasData=c=>withCur(c,()=>dataRows().length>0);
+function updSel(){const n=carros.filter(c=>selC.has(c)).length,b=$('#cvShare'),a=$('#cvAll');if(b)b.textContent='Enviar / Imprimir ('+n+')';if(a)a.textContent=n===carros.length?'Quitar selección':'Elegir todos'}
+$('#cover').addEventListener('change',e=>{const c=e.target.dataset.s;if(c===undefined)return;e.target.checked?selC.add(c):selC.delete(c);updSel()});
+const buildTextAll=cs=>cs.map(c=>withCur(c,buildText)).join('\n\n');
+function buildCsvAll(cs){const q=s=>'"'+String(s).replace(/"/g,'""')+'"';return '\ufeff'+['Carro;Página;TAPA;O.P.;V;P.N;Descripción P.N'].concat(cs.flatMap(c=>withCur(c,()=>dataRows().flatMap(({pg,r})=>(r.pns.length?r.pns:['']).map(p=>[c,pg,r.tapa,r.op,r.v,p,PD[p]||''].map(q).join(';')))))).join('\r\n')}
+function buildPrintAll(cs){const o=cur,cv0=document.body.dataset.cv,v0=document.body.dataset.v;document.body.dataset.cv='';document.body.dataset.v='sheet';let body='';cs.forEach(c=>{cur=c;render();repartir();fitAll();const k=$('#paper').cloneNode(true);k.querySelectorAll('.ctl,.pa').forEach(x=>x.remove());body+=k.innerHTML});cur=o;document.body.dataset.cv=cv0;document.body.dataset.v=v0;render();
+  const css=document.querySelector('style').textContent+'body{display:block;height:auto;background:#fff;color:#111}.pg{margin:0 auto 16px}';
+  return`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Faltantes ${esc(cs.join(', '))}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap"><style>${css}</style></head><body><div id="paper">${body}</div><script>onload=function(){setTimeout(function(){print()},500)}<\/script></body></html>`}
+function openShare(){const n=shareCs.reduce((s,c)=>s+withCur(c,()=>dataRows().length),0);
+  $('#dsc').textContent=(shareCs.length>1?'Carros '+shareCs.join(', '):'Carro '+shareCs[0])+`: ${n} fila${n==1?'':'s'} con datos.`;$('#gTxt').value=buildTextAll(shareCs);$('#dlg').hidden=false}
+const fn2=ext=>(shareCs.length>1?'Carros-'+shareCs.join('-'):'Carro-'+shareCs[0]).replace(/[^\w.-]+/g,'_')+'-faltantes.'+ext;
+$('#bShare').onclick=()=>{if(cur===null)return;shareCs=[cur];openShare()};
+$('#gMail').onclick=()=>{let b=$('#gTxt').value;if(b.length>1700)b=b.slice(0,1700)+'\n[Texto recortado: adjunta el CSV con todos los datos]';
+  const a=document.createElement('a');a.href='mailto:'+encodeURIComponent($('#mto').value.trim())+'?subject='+encodeURIComponent('Faltantes carro '+shareCs.join(', '))+'&body='+encodeURIComponent(b);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();toast('Si no se abre el correo, usa Copiar texto')};
+$('#gCsv').onclick=()=>saveFile(fn2('csv'),buildCsvAll(shareCs));
+$('#gPrint').onclick=()=>{const cs=shareCs.filter(hasData);if(!cs.length){toast('No hay datos que imprimir');return}saveFile(fn2('html'),buildPrintAll(cs))};
+/* ---------- varios correos ---------- */
+let MAILS=[];try{MAILS=JSON.parse(localStorage.getItem('faltantes-mails'))||[]}catch(e){}
+const saveM=()=>{try{localStorage.setItem('faltantes-mails',JSON.stringify(MAILS))}catch(e){}};
+const EM=/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
+const parseMails=()=>{const all=$('#mto').value.split(/[\s,;]+/).filter(Boolean);return{ok:all.filter(x=>EM.test(x)),bad:all.filter(x=>!EM.test(x))}};
+function renderMails(){const on=new Set(parseMails().ok.map(x=>x.toLowerCase()));$('#mchips').innerHTML=MAILS.map(m=>`<span class="mc"><button data-m="${esc(m)}" class="${on.has(m.toLowerCase())?'on':''}">${esc(m)}</button><button data-x="${esc(m)}" aria-label="Quitar ${esc(m)} de la lista">✕</button></span>`).join('')}
+$('#mchips').onclick=e=>{const a=e.target.closest('[data-m]'),x=e.target.closest('[data-x]');
+  if(a){const m=a.dataset.m;let l=parseMails().ok;l=l.map(v=>v.toLowerCase()).includes(m.toLowerCase())?l.filter(v=>v.toLowerCase()!==m.toLowerCase()):l.concat(m);$('#mto').value=l.join(', ');renderMails()}
+  else if(x){MAILS=MAILS.filter(v=>v!==x.dataset.x);saveM();renderMails()}};
+$('#mto').oninput=renderMails;
+$('#gSave').onclick=()=>{const{ok,bad}=parseMails();if(!ok.length){toast('Escribe al menos un correo válido');return}ok.forEach(m=>{if(!MAILS.some(v=>v.toLowerCase()===m.toLowerCase()))MAILS.push(m)});saveM();renderMails();toast('Guardado en la lista'+(bad.length?'. No válido: '+bad.join(', '):''))};
+{const o=openShare;openShare=()=>{o();renderMails()}}
+$('#gMail').onclick=()=>{const{ok,bad}=parseMails();if(bad.length){toast('Correo no válido: '+bad[0]);return}let b=$('#gTxt').value;if(b.length>1700)b=b.slice(0,1700)+'\n[Texto recortado: adjunta el CSV con todos los datos]';
+  const a=document.createElement('a');a.href='mailto:'+ok.map(encodeURIComponent).join(',')+'?subject='+encodeURIComponent('Faltantes carro '+shareCs.join(', '))+'&body='+encodeURIComponent(b);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();toast('Si no se abre el correo, usa Copiar texto')};
+$('#gShare').onclick=async()=>{const csv=buildCsvAll(shareCs),f=new File([csv],fn2('csv'),{type:'text/csv'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Faltantes '+shareCs.join(', '),text:buildTextAll(shareCs).slice(0,1500)});return}}catch(e){if(e&&e.name==='AbortError')return}
+  saveFile(fn2('csv'),csv)};
+/* ---------- datos compartidos ---------- */
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=i=>String(i).split('-').reverse().join('/');
+function updStamp(){const s=$('#stamp');if(s)s.textContent=(stamp?'Datos del '+fmtD(stamp):'Aún sin actualizar')+(srvStamp&&(srvStamp!==stamp||srvTs>lts())?' · Hay datos nuevos del '+fmtD(srvStamp)+'. Pulsa Actualizar datos':'')}
+async function exportAll(){const t=todayISO();stamp=t;save();updStamp();try{localStorage.setItem('faltantes-ts',String(Date.now()+1))}catch(e){}const json=JSON.stringify({app:'faltantes',v:1,fecha:t,ts:Date.now(),carros,pages,uid}),name='datos.json';
+  try{const f=new File([json],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Datos de faltantes del '+fmtD(t)});return}}catch(e){if(e&&e.name==='AbortError')return}
+  saveFile(name,json)}
+let pend=null;
+$('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(x){toast('El archivo no es válido');return}
+  if(!j||j.app!=='faltantes'||!Array.isArray(j.pages)||!Array.isArray(j.carros)||!j.pages.every(p=>p&&Array.isArray(p.rows))){toast('No es un archivo de datos de faltantes');return}
+  pend=j;const n=j.pages.reduce((s,p)=>s+p.rows.filter(r=>r.tapa||r.op||r.v||(r.pns&&r.pns.length)).length,0);
+  $('#d2t').textContent=`Datos del ${fmtD(j.fecha||todayISO())}: ${j.carros.length} carros y ${n} filas con datos. Sustituirán los datos de este dispositivo.`;$('#dlg2').hidden=false};
+$('#d2no').onclick=()=>{pend=null;$('#dlg2').hidden=true};
+$('#d2ok').onclick=()=>{if(!pend)return;pages=pend.pages;carros=pend.carros;stamp=pend.fecha||todayISO();let m=pend.uid||1000;
+  pages.forEach(p=>{m=Math.max(m,p.id||0);if(!carros.includes(p.carro))carros.push(p.carro);p.rows.forEach(r=>{m=Math.max(m,r.id||0);r.pns=r.pns||[];['tapa','op','v'].forEach(k=>{r[k]=r[k]||''});r.c=r.c||0})});
+  uid=m+1;hist=[];act=null;pend=null;selC=new Set();$('#dlg2').hidden=true;save();renderCover();toast('Datos actualizados')};
+/* ---------- filtro por tapa ---------- */
+const rowVis=r=>!tf||r.tapa.trim().toLowerCase()===tf;
+function updTsel(){const s=$('#tsel');if(!s)return;const m=new Map();vis().forEach(p=>p.rows.forEach(r=>{const k=r.tapa.trim().toLowerCase();if(!k)return;const o=m.get(k)||{n:r.tapa.trim(),c:0};o.c+=r.pns.length;m.set(k,o)}));
+  if(tf&&!m.has(tf)){tf='';tfName=''}
+  s.innerHTML='<option value="">Todas las tapas</option>'+[...m].map(([k,o])=>`<option value="${esc(k)}"${k===tf?' selected':''}>${esc(o.n)} (${o.c} P.N)</option>`).join('')}
+$('#tsel').onchange=e=>{tf=e.target.value;tfName=tf?e.target.selectedOptions[0].textContent.replace(/ \(\d+ P\.N\)$/,''):'';act=null;render()};
+P.addEventListener('change',e=>{if(e.target.dataset.f==='tapa')updTsel()});
+/* ---------- elegir tapa en la base de datos ---------- */
+function fillDsel(){$('#dsel').innerHTML='<option value="">Todas las tapas</option>'+D.p.map((pn,pi)=>`<optgroup label="${esc(pn)}">`+D.n.map((p,i)=>[p,i]).filter(([p])=>p[0]===pi).sort((a,b)=>shortTapa(a[0][2]).localeCompare(shortTapa(b[0][2]),'es',{numeric:true})||a[0][1].localeCompare(b[0][1])).map(([p,i])=>`<option value="${i}">${esc(shortTapa(p[2]))} · ${esc(p[1])} (${p[3].length})</option>`).join('')+'</optgroup>').join('')}
+fillDsel();
+$('#dsel').onchange=e=>{dsel=e.target.value===''?-1:+e.target.value;if(dsel>=0){prog=-1;renderChips()}renderList();$('#list').scrollTop=0};
+/* ---------- P.N solo de la tapa de la fila ---------- */
+const nk=s=>shortTapa(String(s).trim()).toLowerCase();
+function optsFor(r){const k=nk(r.tapa);if(!k)return null;let ps=D.n.filter(p=>nk(p[2])===k);const v=String(r.v).replace(/\s/g,'').toUpperCase(),pv=ps.filter(p=>CODE[p[0]]===v);if(pv.length)ps=pv;if(!ps.length)return null;
+  const seen=new Set();return ps.flatMap(p=>[p[1],...p[3].map(m=>m[0])]).filter(x=>!seen.has(x)&&seen.add(x))}
+const optHTML=o=>o.map(x=>`<option value="${esc(x)}">${esc(PD[x]||'')}</option>`).join('');
+function pnInput(r){const o=optsFor(r);return`<input${RO()} class="pa" data-f="addpn" list="${o?'pl-'+r.id:'pns'}" placeholder="${o?'+ P.N de esta tapa':'+ P.N'}" aria-label="Añadir P.N">`+(o?`<datalist id="pl-${r.id}">${optHTML(o)}</datalist>`:'')}
+function refreshPl(rw){const[,r]=findRow(+rw.dataset.r);if(!r)return;const inp=rw.querySelector('.pa'),o=optsFor(r);let dl=document.getElementById('pl-'+r.id);
+  if(!o){if(dl)dl.remove();inp.setAttribute('list','pns');inp.placeholder='+ P.N';return}
+  if(!dl){dl=document.createElement('datalist');dl.id='pl-'+r.id;rw.querySelector('.pc').appendChild(dl)}
+  dl.innerHTML=optHTML(o);inp.setAttribute('list','pl-'+r.id);inp.placeholder='+ P.N de esta tapa'}
+P.addEventListener('change',e=>{const f=e.target.dataset.f;if(f==='tapa'||f==='v'){const rw=e.target.closest('.rw');if(rw)refreshPl(rw)}});
+/* ---------- actualizar desde el servidor ---------- */
+let srvStamp='',srvTs=0;const lts=()=>{try{return +localStorage.getItem('faltantes-ts')||0}catch(e){return 0}};const isHttp=()=>/^https?:/.test(location.protocol);
+async function fetchData(){const r=await fetch('datos.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!j||j.app!=='faltantes'||!Array.isArray(j.pages)||!Array.isArray(j.carros)||!j.pages.every(p=>p&&Array.isArray(p.rows)))throw 0;return j}
+function applyData(j){pages=j.pages;carros=j.carros;stamp=j.fecha||todayISO();let m=j.uid||1000;pages.forEach(p=>{m=Math.max(m,p.id||0);if(!carros.includes(p.carro))carros.push(p.carro);p.rows.forEach(r=>{m=Math.max(m,r.id||0);r.pns=r.pns||[];['tapa','op','v'].forEach(k=>{r[k]=r[k]||''});r.c=r.c||0})});uid=m+1;hist=[];act=null;pend=null;selC=new Set();srvStamp='';srvTs=0;try{localStorage.setItem('faltantes-ts',String(j.ts||0))}catch(e){}save();renderCover()}
+async function updateFromServer(){if(!isHttp()){$('#fileIn').click();return}try{applyData(await fetchData());toast('Datos actualizados: '+fmtD(stamp))}catch(e){toast('No se pudo actualizar. Revisa la conexión')}}
+if(isHttp())fetchData().then(j=>{srvStamp=j.fecha||'';srvTs=j.ts||0;updStamp()}).catch(()=>{});
+$('#bBack').onclick=goCover;
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- revisión a fondo: ficha de fila en móvil, reparto, ajuste de texto ---------- */
+const MOB=()=>matchMedia('(max-width:820px)').matches;
+function fitTapa(i){i.style.fontSize='';let s=15;while(i.scrollWidth>i.clientWidth+1&&s>9){s-=.5;i.style.fontSize=s+'px'}}
+const fitAll=()=>document.querySelectorAll('.rw input[data-f=tapa]').forEach(fitTapa);
+P.addEventListener('input',e=>{if(e.target.dataset.f==='tapa')fitTapa(e.target)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
+function repartir(){let moved=0,removed=0;
+  for(let k=0;k<40;k++){
+    const el=[...document.querySelectorAll('.pg')].find(x=>x.querySelector('.tb.over'));if(!el)break;
+    const pg=pages.find(x=>x.id==el.dataset.p),ab=el.querySelector('.ab');if(!pg)break;
+    const lim=el.clientHeight-parseFloat(getComputedStyle(el).paddingBottom)-(ab&&getComputedStyle(ab).display!=='none'?ab.offsetHeight+8:0);
+    const ids=[...el.querySelectorAll('.rw')].filter(r=>r.offsetTop+r.offsetHeight>lim+1).map(r=>+r.dataset.r);
+    if(!ids.length)break;
+    const keep=pg.rows.filter(r=>!ids.includes(r.id)),out=pg.rows.filter(r=>ids.includes(r.id));
+    if(!keep.length)break;
+    const mv=out.filter(r=>r.tapa||r.op||r.v||r.pns.length);removed+=out.length-mv.length;
+    pg.rows=keep;moved+=mv.length;
+    if(mv.length){const v=vis(),i=v.indexOf(pg);let nx=v[i+1];
+      if(!nx){nx=newPage();nx.rows=Array.from({length:6},()=>newRow());pages.splice(pages.indexOf(pg)+1,0,nx)}
+      nx.rows=mv.concat(nx.rows)}
+    save();render()}
+  save();render();return{moved,removed}}
+/* ficha de edición de fila (móvil) */
+let edId=null,edT=null;
+const edEl=()=>$('#ed');
+function edHTML(){const[pg,r]=findRow(edId);if(!r)return'';const o=optsFor(r);
+  return`<div class="eh"><b>Fila ${pg.rows.indexOf(r)+1} · página ${vis().indexOf(pg)+1}</b><button data-e="ok" class="on">Hecho</button></div>
+<label>Tapa<input data-ef="tapa" list="tapas" value="${esc(r.tapa)}" autocomplete="off"></label>
+<label>O.P.<input data-ef="op" value="${esc(r.op)}" autocomplete="off"></label>
+<label>V<input data-ef="v" list="codes" value="${esc(r.v)}" autocomplete="off"></label>
+<div class="el">P.N (${r.pns.length})</div>
+${r.pns.map((p,i)=>`<div class="ep"><span><b>${esc(p)}</b><small>${esc(PD[p]||'')}</small></span><button data-e="xp" data-i="${i}" aria-label="Quitar ${esc(p)}">✕</button></div>`).join('')}
+<div class="ea"><input data-ef="addpn" list="edl" placeholder="${o?'+ P.N de esta tapa':'+ P.N'}" autocomplete="off" autocapitalize="characters" aria-label="Añadir P.N"><button data-e="add" class="on">Añadir</button></div>
+<datalist id="edl">${optHTML(o||Object.keys(PD))}</datalist>
+<div class="ef"><button data-e="cr">Color de fila</button><button data-e="xr">Quitar fila</button></div>`}
+function edRefresh(){const e=edEl();e.innerHTML=edHTML()}
+function edDL(){const[,r]=findRow(edId);if(!r)return;const o=optsFor(r),dl=$('#edl'),i=document.querySelector('#ed [data-ef=addpn]');if(dl)dl.innerHTML=optHTML(o||Object.keys(PD));if(i)i.placeholder=o?'+ P.N de esta tapa':'+ P.N'}
+function openEd(id){edId=id;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();snap();edRefresh();$('#edw').hidden=false;edEl().scrollTop=0}
+function closeEd(){if($('#edw').hidden)return;clearTimeout(edT);$('#edw').hidden=true;edId=null;render()}
+function edAdd(){const i=document.querySelector('#ed [data-ef=addpn]');if(!i)return;const v=i.value.trim().toUpperCase();if(!v)return;const[,r]=findRow(edId);if(!r)return;
+  if(!r.pns.includes(v)){snap();r.pns.push(v)}save();edRefresh();render();const n=document.querySelector('#ed [data-ef=addpn]');n&&n.focus()}
+$('#edb').onclick=closeEd;
+edEl().addEventListener('input',e=>{const f=e.target.dataset.ef;if(!f||f==='addpn')return;const[,r]=findRow(edId);if(!r)return;r[f]=e.target.value;save();clearTimeout(edT);edT=setTimeout(render,350)});
+edEl().addEventListener('change',e=>{const f=e.target.dataset.ef;if(f==='addpn'){edAdd();return}if(f==='tapa'||f==='v')edDL()});
+edEl().addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.ef==='addpn'){e.preventDefault();edAdd()}});
+edEl().addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const a=b.dataset.e,[pg,r]=findRow(edId);
+  if(a==='ok'){closeEd();return}
+  if(a==='add'){edAdd();return}
+  if(!r)return;snap();
+  if(a==='xp'){r.pns.splice(+b.dataset.i,1)}
+  else if(a==='cr'){r.c=(r.c+1)%TINT.length}
+  else if(a==='xr'){pg.rows.splice(pg.rows.indexOf(r),1);act=null;save();closeEd();return}
+  save();edRefresh();render()});
+/* barra inferior del móvil: acciones de página */
+$('#mbar').onclick=e=>{const b=e.target.closest('[data-mb]');if(!b)return;const a=b.dataset.mb,[pg0]=findRow(act),pg=pg0&&pg0.carro===cur?pg0:vis().slice(-1)[0];if(!pg)return;
+  const el=document.querySelector('.pg[data-p="'+pg.id+'"]'),t=el&&el.querySelector('[data-a="'+a+'"]');
+  if(!t){toast(a==='xg'?'Solo hay una página':'Quita primero el filtro de tapa');return}
+  t.click();if(a==='ar'&&act)openEd(act)};
+matchMedia('(max-width:820px)').addEventListener('change',()=>{if(!MOB())closeEd();else render();if(cur!==null)render()});
+renderChips();renderList();renderCover();
+</script>
+</body>
+</html>
