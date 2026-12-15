@@ -305,7 +305,7 @@ addEventListener('resize',fit);
 function renderCover(){
   const tiles=carros.map(c=>{const ps=pages.filter(p=>p.carro===c),n=ps.reduce((s,p)=>s+p.rows.filter(r=>r.tapa.trim()).length,0);
     return`<div class="tile" role="button" tabindex="0" data-c="${esc(c)}"><span class="nm">${esc(c)}</span><span class="st">${n?n+(n==1?' tapa':' tapas'):'Sin tapas'}${ps.length>1?' · '+ps.length+' páginas':''}</span><label class="sl"><input type="checkbox" data-s="${esc(c)}" ${selC.has(c)?'checked':''}> Elegir</label>${BASE.includes(c)?'':`<button class="rmc" data-rm="${esc(c)}">Quitar</button>`}</div>`}).join('');
-  $('#cover').innerHTML=`<h2>Carros</h2><div class="hint" style="padding:0">Elige un carro para ver y anotar sus faltantes.</div><div class="cvb"><button id="cvUpd" class="on">Actualizar datos</button><button id="cvSend">Enviar mis datos</button><span class="hint" id="stamp" style="padding:0"></span></div><div class="cv-g">${tiles}</div><div class="cvb"><button id="cvAll">Elegir todos</button><button id="cvShare" class="on">Enviar / Imprimir</button></div><div class="addc"><input id="nc" placeholder="Nuevo carro (ej. 5 o Rack 2)" maxlength="14" aria-label="Nuevo carro"><button id="addc" class="on">Añadir carro</button></div>`;updSel();updStamp()}
+  $('#cover').innerHTML=`<h2>Carros</h2><div class="hint" style="padding:0">Elige un carro para ver y anotar sus faltantes.</div><div class="cvb"><button id="cvUpd" class="on">Actualizar datos</button><button id="cvSend">Enviar mis datos</button><button id="cvLoad">Cargar archivo</button>${getBak()?'<button id="cvBak">Recuperar copia anterior</button>':''}<span class="hint" id="stamp" style="padding:0"></span></div><div class="cv-g">${tiles}</div><div class="cvb"><button id="cvAll">Elegir todos</button><button id="cvShare" class="on">Enviar / Imprimir</button></div><div class="addc"><input id="nc" placeholder="Nuevo carro (ej. 5 o Rack 2)" maxlength="14" aria-label="Nuevo carro"><button id="addc" class="on">Añadir carro</button></div>`;updSel();updStamp()}
 function openCarro(c){cur=c;act=null;tf='';tfName='';if(!vis().length){pages.push(newPage());save()}document.body.dataset.cv='';$('#ttl').textContent='Carro '+c;view('sheet');render();toast('Carro '+c)}
 function goCover(){cur=null;act=null;document.body.dataset.cv='1';$('#ttl').textContent='Faltantes por carro';renderCover()}
 function addCarro(){const i=$('#nc'),v=i.value.trim();if(!v)return;if(carros.some(c=>c.toLowerCase()===v.toLowerCase())){toast('Ese carro ya existe');return}carros.push(v);save();renderCover();toast('Carro '+v+' añadido')}
@@ -314,6 +314,8 @@ $('#cover').addEventListener('click',e=>{
   if(rm){if(rm.dataset.ask){const c=rm.dataset.rm;carros=carros.filter(x=>x!==c);pages=pages.filter(p=>p.carro!==c);save();renderCover()}else{rm.dataset.ask='1';rm.textContent='¿Seguro?';setTimeout(()=>{rm.dataset.ask='';rm.textContent='Quitar'},3000)}return}
   if(e.target.closest('#cvUpd')){updateFromServer();return}
   if(e.target.closest('#cvSend')){exportAll();return}
+  if(e.target.closest('#cvLoad')){$('#fileIn').click();return}
+  if(e.target.closest('#cvBak')){const b=getBak();if(b)askReplace({pages:b.pages,carros:b.carros,uid:b.uid,fecha:b.stamp,ts:lts()},'Copia anterior guardada el '+new Date(b.when||Date.now()).toLocaleString('es-ES')+'.');return}
   if(e.target.closest('.sl'))return;
   if(e.target.closest('#cvAll')){selC=selC.size===carros.length?new Set():new Set(carros);renderCover();return}
   if(e.target.closest('#cvShare')){shareCs=carros.filter(c=>selC.has(c));if(!shareCs.length){toast('Elige al menos un carro');return}openShare();return}
@@ -381,14 +383,18 @@ async function exportAll(){const t=todayISO();stamp=t;save();updStamp();try{loca
   try{const f=new File([json],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Datos de faltantes del '+fmtD(t)});return}}catch(e){if(e&&e.name==='AbortError')return}
   saveFile(name,json)}
 let pend=null;
+const anyData=()=>pages.some(p=>p.rows.some(r=>r.tapa||r.op||r.v||r.kit||(r.pns&&r.pns.length)));
+function backup(){if(!anyData())return;try{localStorage.setItem('faltantes-bak',JSON.stringify({pages,carros,uid,stamp,when:Date.now()}))}catch(e){}}
+const getBak=()=>{try{const b=JSON.parse(localStorage.getItem('faltantes-bak'));return b&&Array.isArray(b.pages)&&Array.isArray(b.carros)?b:null}catch(e){return null}};
+function askReplace(j,txt){pend=j;const n=j.pages.reduce((s,p)=>s+p.rows.filter(r=>r.tapa||r.op||r.v||r.kit||(r.pns&&r.pns.length)).length,0);
+  $('#d2t').textContent=(txt||`Datos del ${fmtD(j.fecha||todayISO())}: ${j.carros.length} carros y ${n} filas con datos.`)+' Sustituirán lo que tienes apuntado en este dispositivo.'+(anyData()?' Antes se guardará una copia: podrás volver con «Recuperar copia anterior».':'');$('#dlg2').hidden=false}
 $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(x){toast('El archivo no es válido');return}
   if(!j||j.app!=='faltantes'||!Array.isArray(j.pages)||!Array.isArray(j.carros)||!j.pages.every(p=>p&&Array.isArray(p.rows))){toast('No es un archivo de datos de faltantes');return}
-  pend=j;const n=j.pages.reduce((s,p)=>s+p.rows.filter(r=>r.tapa||r.op||r.v||r.kit||(r.pns&&r.pns.length)).length,0);
-  $('#d2t').textContent=`Datos del ${fmtD(j.fecha||todayISO())}: ${j.carros.length} carros y ${n} filas con datos. Sustituirán los datos de este dispositivo.`;$('#dlg2').hidden=false};
+  askReplace(j)};
 $('#d2no').onclick=()=>{pend=null;$('#dlg2').hidden=true};
-$('#d2ok').onclick=()=>{if(!pend)return;pages=pend.pages;carros=pend.carros;stamp=pend.fecha||todayISO();let m=pend.uid||1000;
+$('#d2ok').onclick=()=>{if(!pend)return;backup();pages=pend.pages;carros=pend.carros;stamp=pend.fecha||todayISO();let m=pend.uid||1000;
   pages.forEach(p=>{m=Math.max(m,p.id||0);if(!carros.includes(p.carro))carros.push(p.carro);p.rows.forEach(r=>{m=Math.max(m,r.id||0);r.pns=r.pns||[];['tapa','op','v'].forEach(k=>{r[k]=r[k]||''});r.c=r.c||0})});
-  uid=m+1;hist=[];act=null;pend=null;selC=new Set();$('#dlg2').hidden=true;save();renderCover();toast('Datos actualizados')};
+  uid=m+1;hist=[];act=null;try{localStorage.setItem('faltantes-ts',String(pend.ts||0))}catch(e){}pend=null;selC=new Set();srvStamp='';srvTs=0;$('#dlg2').hidden=true;save();renderCover();toast('Datos actualizados')};
 /* ---------- filtro por tapa ---------- */
 const rowVis=r=>!tf||r.tapa.trim().toLowerCase()===tf;
 function updTsel(){const s=$('#tsel');if(!s)return;const m=new Map();vis().forEach(p=>p.rows.forEach(r=>{const k=r.tapa.trim().toLowerCase();if(!k)return;const o=m.get(k)||{n:r.tapa.trim(),c:0};o.c+=r.pns.length;m.set(k,o)}));
@@ -414,8 +420,8 @@ P.addEventListener('change',e=>{const f=e.target.dataset.f;if(f==='tapa'||f==='v
 /* ---------- actualizar desde el servidor ---------- */
 let srvStamp='',srvTs=0;const lts=()=>{try{return +localStorage.getItem('faltantes-ts')||0}catch(e){return 0}};const isHttp=()=>/^https?:/.test(location.protocol);
 async function fetchData(){const r=await fetch('datos.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!j||j.app!=='faltantes'||!Array.isArray(j.pages)||!Array.isArray(j.carros)||!j.pages.every(p=>p&&Array.isArray(p.rows)))throw 0;return j}
-function applyData(j){pages=j.pages;carros=j.carros;stamp=j.fecha||todayISO();let m=j.uid||1000;pages.forEach(p=>{m=Math.max(m,p.id||0);if(!carros.includes(p.carro))carros.push(p.carro);p.rows.forEach(r=>{m=Math.max(m,r.id||0);r.pns=r.pns||[];['tapa','op','v'].forEach(k=>{r[k]=r[k]||''});r.c=r.c||0})});uid=m+1;hist=[];act=null;pend=null;selC=new Set();srvStamp='';srvTs=0;try{localStorage.setItem('faltantes-ts',String(j.ts||0))}catch(e){}save();renderCover()}
-async function updateFromServer(){if(!isHttp()){$('#fileIn').click();return}try{applyData(await fetchData());toast('Datos actualizados: '+fmtD(stamp))}catch(e){toast('No se pudo actualizar. Revisa la conexión')}}
+function applyData(j){backup();pages=j.pages;carros=j.carros;stamp=j.fecha||todayISO();let m=j.uid||1000;pages.forEach(p=>{m=Math.max(m,p.id||0);if(!carros.includes(p.carro))carros.push(p.carro);p.rows.forEach(r=>{m=Math.max(m,r.id||0);r.pns=r.pns||[];['tapa','op','v'].forEach(k=>{r[k]=r[k]||''});r.c=r.c||0})});uid=m+1;hist=[];act=null;pend=null;selC=new Set();srvStamp='';srvTs=0;try{localStorage.setItem('faltantes-ts',String(j.ts||0))}catch(e){}save();renderCover()}
+async function updateFromServer(){if(!isHttp()){$('#fileIn').click();return}try{const j=await fetchData();if(anyData()){askReplace(j,`Datos del servidor del ${fmtD(j.fecha||todayISO())}.`)}else{applyData(j);toast('Datos actualizados: '+fmtD(stamp))}}catch(e){toast('No se pudo actualizar. Revisa la conexión')}}
 if(isHttp())fetchData().then(j=>{srvStamp=j.fecha||'';srvTs=j.ts||0;updStamp()}).catch(()=>{});
 $('#bBack').onclick=goCover;
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
