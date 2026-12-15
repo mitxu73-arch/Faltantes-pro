@@ -59,8 +59,8 @@ body[data-cv="1"] #cover{display:block;flex:1;overflow:auto;padding:22px 16px}
 #dsel{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
 .selall{display:flex;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--line);flex-wrap:wrap}.selall b{flex:1;min-width:140px}.selall button{min-height:30px;padding:2px 8px}
 #tbar{display:flex;gap:8px;align-items:center;padding:8px 12px 0}#tbar select{flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--pn);color:var(--ink);font:inherit}
-#dlg2{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:21;padding:16px}#dlg2[hidden]{display:none}
-#dlg2 .cd{background:var(--pn);border:1px solid var(--line);border-radius:10px;padding:16px;width:min(460px,100%);display:grid;gap:12px}#dlg2 h3{margin:0;font-size:19px}
+#dlg2,#dlg3{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:21;padding:16px}#dlg2[hidden],#dlg3[hidden]{display:none}
+#dlg2 .cd,#dlg3 .cd{background:var(--pn);border:1px solid var(--line);border-radius:10px;padding:16px;width:min(460px,100%);display:grid;gap:12px}#dlg2 h3,#dlg3 h3{margin:0;font-size:19px}
 .chips2{display:flex;gap:6px;flex-wrap:wrap}.chips2:empty{display:none}.mc{display:inline-flex}.mc button{min-height:30px;padding:2px 8px;font-size:13px}.mc button:first-child{border-radius:6px 0 0 6px}.mc button:last-child{border-radius:0 6px 6px 0;border-left:none}.addc input{flex:1;min-width:0;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--pn);color:var(--ink);font:inherit}
 .tb{flex:0 1 auto;display:flex;flex-direction:column;border:2px solid #111;border-bottom:none;min-height:0}
 .th,.rw{display:grid;grid-template-columns:24% 22% 14% 40%}
@@ -123,7 +123,7 @@ body[data-cv="1"] #cover{background:radial-gradient(120% 60% at 50% 0%,color-mix
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90%}
 #toast.on{opacity:1}
 @media (max-width:820px){main{grid-template-columns:1fr}.tabs{display:flex}#db,#sheetPane{display:none}body[data-v="db"] #db,body[data-v="sheet"] #sheetPane{display:flex}}
-@media print{@page{size:215mm 315mm;margin:0}body{display:block;background:#fff}header,.tabs,#db,.ctl,.hint,#toast,.pa,#dlg,#dlg2,#tbar,#cover{display:none!important}#sheetPane{display:block!important}#scroller{overflow:visible;padding:0}#fit{transform:none!important;height:auto!important;width:auto}#paper{width:auto;display:block}.pg{width:215mm;height:315mm;box-shadow:none;break-after:page;overflow:hidden}.rw.act{box-shadow:none}.tt select{background-image:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{@page{size:215mm 315mm;margin:0}body{display:block;background:#fff}header,.tabs,#db,.ctl,.hint,#toast,.pa,#dlg,#dlg2,#dlg3,#tbar,#cover{display:none!important}#sheetPane{display:block!important}#scroller{overflow:visible;padding:0}#fit{transform:none!important;height:auto!important;width:auto}#paper{width:auto;display:block}.pg{width:215mm;height:315mm;box-shadow:none;break-after:page;overflow:hidden}.rw.act{box-shadow:none}.tt select{background-image:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 /* ---------- revisión a fondo: móvil, reparto de filas ---------- */
 .split{display:none}.pg.over .split{display:inline-flex}.pg.over .tb{outline:3px solid #c33}
@@ -173,7 +173,7 @@ body[data-cv="1"] #cover{background:radial-gradient(120% 60% at 50% 0%,color-mix
 </main>
 <datalist id="codes"></datalist><datalist id="pns"></datalist><datalist id="tapas"></datalist>
 <div id="dlg" hidden><div class="cd"><h3>Enviar o imprimir</h3><div class="hint" id="dsc" style="padding:0"></div><input id="mto" type="text" inputmode="email" autocomplete="off" placeholder="Correos, separados por coma (opcional)" aria-label="Correos de los destinatarios"><div id="mchips" class="chips2"></div><button id="gSave">Guardar estos correos en la lista</button><div class="dg"><button id="gMail" class="on">Abrir correo</button><button id="gCopy">Copiar texto</button><button id="gCsv">Guardar Excel (CSV)</button><button id="gPrint">Guardar para imprimir</button><button id="gShare" style="grid-column:1/-1">Compartir archivo…</button></div><textarea id="gTxt" readonly rows="8" aria-label="Texto de los faltantes"></textarea><button id="gX">Cerrar</button></div></div>
-<div id="dlg2" hidden><div class="cd"><h3>Actualizar datos</h3><div id="d2t"></div><div class="dg"><button id="d2ok" class="on">Actualizar</button><button id="d2no">Cancelar</button></div></div></div>
+<div id="dlg3" hidden><div class="cd"><h3>Publicar datos desde la app</h3><div id="g3t"></div><input id="g3k" type="password" placeholder="Pega aquí tu clave de GitHub" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Clave de GitHub"><div class="dg"><button id="g3ok" class="on">Guardar y publicar</button><button id="g3rm">Quitar clave</button><button id="g3no">Cancelar</button></div></div></div><div id="dlg2" hidden><div class="cd"><h3>Actualizar datos</h3><div id="d2t"></div><div class="dg"><button id="d2ok" class="on">Actualizar</button><button id="d2no">Cancelar</button></div></div></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
 <div id="edw" hidden><div id="edb"></div><div id="ed" role="dialog" aria-label="Editar fila"></div></div>
 <div id="toast" role="status"></div>
@@ -305,7 +305,7 @@ addEventListener('resize',fit);
 function renderCover(){
   const tiles=carros.map(c=>{const ps=pages.filter(p=>p.carro===c),n=ps.reduce((s,p)=>s+p.rows.filter(r=>r.tapa.trim()).length,0);
     return`<div class="tile" role="button" tabindex="0" data-c="${esc(c)}"><span class="nm">${esc(c)}</span><span class="st">${n?n+(n==1?' tapa':' tapas'):'Sin tapas'}${ps.length>1?' · '+ps.length+' páginas':''}</span><label class="sl"><input type="checkbox" data-s="${esc(c)}" ${selC.has(c)?'checked':''}> Elegir</label>${BASE.includes(c)?'':`<button class="rmc" data-rm="${esc(c)}">Quitar</button>`}</div>`}).join('');
-  $('#cover').innerHTML=`<h2>Carros</h2><div class="hint" style="padding:0">Elige un carro para ver y anotar sus faltantes.</div><div class="cvb"><button id="cvUpd" class="on">Actualizar datos</button><button id="cvSend">Enviar mis datos</button><button id="cvLoad">Cargar archivo</button>${getBak()?'<button id="cvBak">Recuperar copia anterior</button>':''}<span class="hint" id="stamp" style="padding:0"></span></div><div class="cv-g">${tiles}</div><div class="cvb"><button id="cvAll">Elegir todos</button><button id="cvShare" class="on">Enviar / Imprimir</button></div><div class="addc"><input id="nc" placeholder="Nuevo carro (ej. 5 o Rack 2)" maxlength="14" aria-label="Nuevo carro"><button id="addc" class="on">Añadir carro</button></div>`;updSel();updStamp()}
+  $('#cover').innerHTML=`<h2>Carros</h2><div class="hint" style="padding:0">Elige un carro para ver y anotar sus faltantes.</div><div class="cvb"><button id="cvUpd" class="on">Actualizar datos</button><button id="cvPub">Publicar datos</button><button id="cvKey" aria-label="Clave de publicación" title="Clave de publicación">⚙</button><button id="cvSend">Enviar mis datos</button><button id="cvLoad">Cargar archivo</button>${getBak()?'<button id="cvBak">Recuperar copia anterior</button>':''}<span class="hint" id="stamp" style="padding:0"></span></div><div class="cv-g">${tiles}</div><div class="cvb"><button id="cvAll">Elegir todos</button><button id="cvShare" class="on">Enviar / Imprimir</button></div><div class="addc"><input id="nc" placeholder="Nuevo carro (ej. 5 o Rack 2)" maxlength="14" aria-label="Nuevo carro"><button id="addc" class="on">Añadir carro</button></div>`;updSel();updStamp()}
 function openCarro(c){cur=c;act=null;tf='';tfName='';if(!vis().length){pages.push(newPage());save()}document.body.dataset.cv='';$('#ttl').textContent='Carro '+c;view('sheet');render();toast('Carro '+c)}
 function goCover(){cur=null;act=null;document.body.dataset.cv='1';$('#ttl').textContent='Faltantes por carro';renderCover()}
 function addCarro(){const i=$('#nc'),v=i.value.trim();if(!v)return;if(carros.some(c=>c.toLowerCase()===v.toLowerCase())){toast('Ese carro ya existe');return}carros.push(v);save();renderCover();toast('Carro '+v+' añadido')}
@@ -314,6 +314,8 @@ $('#cover').addEventListener('click',e=>{
   if(rm){if(rm.dataset.ask){const c=rm.dataset.rm;carros=carros.filter(x=>x!==c);pages=pages.filter(p=>p.carro!==c);save();renderCover()}else{rm.dataset.ask='1';rm.textContent='¿Seguro?';setTimeout(()=>{rm.dataset.ask='';rm.textContent='Quitar'},3000)}return}
   if(e.target.closest('#cvUpd')){updateFromServer();return}
   if(e.target.closest('#cvSend')){exportAll();return}
+  if(e.target.closest('#cvKey')){openGh();return}
+  const bp=e.target.closest('#cvPub');if(bp){if(!ghTok()){openGh();return}if(bp.dataset.ask){bp.dataset.ask='';publish();return}bp.dataset.ask='1';bp.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{bp.dataset.ask='';bp.textContent='Publicar datos'},3500);return}
   if(e.target.closest('#cvLoad')){$('#fileIn').click();return}
   if(e.target.closest('#cvBak')){const b=getBak();if(b)askReplace({pages:b.pages,carros:b.carros,uid:b.uid,fecha:b.stamp,ts:lts()},'Copia anterior guardada el '+new Date(b.when||Date.now()).toLocaleString('es-ES')+'.');return}
   if(e.target.closest('.sl'))return;
@@ -383,6 +385,29 @@ async function exportAll(){const t=todayISO();stamp=t;save();updStamp();try{loca
   try{const f=new File([json],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Datos de faltantes del '+fmtD(t)});return}}catch(e){if(e&&e.name==='AbortError')return}
   saveFile(name,json)}
 let pend=null;
+/* publicar desde la app (GitHub) */
+const GH=(()=>{const h=location.hostname,r=location.pathname.split('/')[1]||'';return/\.github\.io$/.test(h)&&r?{o:h.split('.')[0],r:r}:{o:'mitxu73-arch',r:'Faltantes-pro'}})();
+const API='https://api.github.com/repos/'+GH.o+'/'+GH.r+'/contents/datos.json';
+const ghTok=()=>{try{return localStorage.getItem('faltantes-gh')||''}catch(e){return''}};
+function openGh(){const has=!!ghTok();$('#g3t').textContent=has?'Ya hay una clave guardada en este móvil. Puedes cambiarla pegando otra, o quitarla.':'Una sola vez: pega la clave que creaste en GitHub (solo para el repositorio '+GH.r+', permiso Contents: Read and write). Se guarda únicamente en este móvil.';$('#g3k').value='';$('#g3rm').style.display=has?'':'none';$('#g3ok').textContent=has?'Guardar clave':'Guardar y publicar';$('#dlg3').hidden=false}
+$('#g3no').onclick=()=>{$('#dlg3').hidden=true;$('#g3k').value=''};
+$('#g3rm').onclick=()=>{try{localStorage.removeItem('faltantes-gh')}catch(e){}$('#dlg3').hidden=true;toast('Clave quitada de este móvil')};
+$('#g3ok').onclick=()=>{const v=$('#g3k').value.trim();if(!v){toast('Pega primero la clave');return}const had=!!ghTok();try{localStorage.setItem('faltantes-gh',v)}catch(e){toast('No se pudo guardar la clave');return}$('#g3k').value='';$('#dlg3').hidden=true;if(!had)publish();else toast('Clave guardada')};
+const b64=t=>btoa(unescape(encodeURIComponent(t)));
+async function publish(){const tk=ghTok();if(!tk){openGh();return}
+  const H={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  try{toast('Publicando…');let sha;
+    const g=await fetch(API+'?ref=main&t='+Date.now(),{headers:H,cache:'no-store'});
+    if(g.status===401||g.status===403){toast('La clave no vale o no tiene permiso. Pulsa ⚙ y pon otra');return}
+    if(g.ok){sha=(await g.json()).sha}else if(g.status!==404){toast('No se pudo publicar (error '+g.status+')');return}
+    const t=todayISO(),ts=Date.now(),json=JSON.stringify({app:'faltantes',v:1,fecha:t,ts,carros,pages,uid});
+    const body={message:'Datos del '+fmtD(t),content:b64(json),branch:'main'};if(sha)body.sha=sha;
+    const p=await fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify(body)});
+    if(p.ok){stamp=t;save();try{localStorage.setItem('faltantes-ts',String(ts+1))}catch(e){}srvStamp=t;srvTs=ts;updStamp();toast('Datos publicados. Tus compañeros ya pueden pulsar Actualizar datos')}
+    else if(p.status===401||p.status===403||p.status===404)toast('La clave no tiene permiso para escribir. Pulsa ⚙ y pon otra');
+    else if(p.status===409||p.status===422)toast('Había un cambio nuevo. Vuelve a pulsar Publicar datos');
+    else toast('No se pudo publicar (error '+p.status+')')
+  }catch(e){toast('Sin conexión. Inténtalo con internet')}}
 const anyData=()=>pages.some(p=>p.rows.some(r=>r.tapa||r.op||r.v||r.kit||(r.pns&&r.pns.length)));
 function backup(){if(!anyData())return;try{localStorage.setItem('faltantes-bak',JSON.stringify({pages,carros,uid,stamp,when:Date.now()}))}catch(e){}}
 const getBak=()=>{try{const b=JSON.parse(localStorage.getItem('faltantes-bak'));return b&&Array.isArray(b.pages)&&Array.isArray(b.carros)?b:null}catch(e){return null}};
@@ -419,7 +444,9 @@ function refreshPl(rw){const[,r]=findRow(+rw.dataset.r);if(!r)return;const inp=r
 P.addEventListener('change',e=>{const f=e.target.dataset.f;if(f==='tapa'||f==='v'){const rw=e.target.closest('.rw');if(rw)refreshPl(rw)}});
 /* ---------- actualizar desde el servidor ---------- */
 let srvStamp='',srvTs=0;const lts=()=>{try{return +localStorage.getItem('faltantes-ts')||0}catch(e){return 0}};const isHttp=()=>/^https?:/.test(location.protocol);
-async function fetchData(){const r=await fetch('datos.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!j||j.app!=='faltantes'||!Array.isArray(j.pages)||!Array.isArray(j.carros)||!j.pages.every(p=>p&&Array.isArray(p.rows)))throw 0;return j}
+async function fetchData(){let j;try{const r=await fetch(API+'?ref=main&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok)j=await r.json()}catch(e){}
+  if(!j){const r=await fetch('datos.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;j=await r.json()}
+  if(!j||j.app!=='faltantes'||!Array.isArray(j.pages)||!Array.isArray(j.carros)||!j.pages.every(p=>p&&Array.isArray(p.rows)))throw 0;return j}
 function applyData(j){backup();pages=j.pages;carros=j.carros;stamp=j.fecha||todayISO();let m=j.uid||1000;pages.forEach(p=>{m=Math.max(m,p.id||0);if(!carros.includes(p.carro))carros.push(p.carro);p.rows.forEach(r=>{m=Math.max(m,r.id||0);r.pns=r.pns||[];['tapa','op','v'].forEach(k=>{r[k]=r[k]||''});r.c=r.c||0})});uid=m+1;hist=[];act=null;pend=null;selC=new Set();srvStamp='';srvTs=0;try{localStorage.setItem('faltantes-ts',String(j.ts||0))}catch(e){}save();renderCover()}
 async function updateFromServer(){if(!isHttp()){$('#fileIn').click();return}try{const j=await fetchData();if(anyData()){askReplace(j,`Datos del servidor del ${fmtD(j.fecha||todayISO())}.`)}else{applyData(j);toast('Datos actualizados: '+fmtD(stamp))}}catch(e){toast('No se pudo actualizar. Revisa la conexión')}}
 if(isHttp())fetchData().then(j=>{srvStamp=j.fecha||'';srvTs=j.ts||0;updStamp()}).catch(()=>{});
